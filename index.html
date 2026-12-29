@@ -33,6 +33,8 @@
     }
     .row { display: flex; gap: 8px; align-items: center; }
     .row input { flex: 1; margin-bottom: 0; text-align: center; letter-spacing: 6px; font-weight: bold; font-size: 18px; }
+    .row-tight { display: flex; gap: 8px; align-items: center; }
+    .row-tight input { flex: 1; margin-bottom: 0; letter-spacing: normal; text-align: left; font-size: 14px; font-weight: normal; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     button, a.btn-link {
@@ -52,6 +54,7 @@
     button.blue, a.blue { background: #2563eb; }
     button.purple, a.purple { background: #7c3aed; }
     button.pink, a.pink { background: #db2777; }
+    button.amber, a.amber { background: #d97706; }
     button.gray { background: #475569; }
     button.red { background: #dc2626; }
     .full { width: 100%; }
@@ -78,6 +81,40 @@
     }
     .carousel-box img.fading { opacity: 0.15; }
     .banner-fallback { color: #f8fafc; padding: 20px; text-align: center; font-size: 14px; }
+
+    .live-stage {
+      position: relative;
+      border: 1px solid #38bdf8;
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .live-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: #ef4444;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .live-song { font-size: 17px; font-weight: bold; color: #f8fafc; }
+    .live-sub { font-size: 12px; color: #bae6fd; margin-top: 4px; }
+    .live-overlay {
+      margin-top: 8px;
+      background: rgba(2, 6, 23, 0.92);
+      border-left: 4px solid #fbbf24;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #fde68a;
+      transition: opacity 0.35s ease;
+    }
 
     .badge-ok { color: #4ade80; font-weight: bold; margin: 6px 0 12px; font-size: 14px; }
     .warn-box {
@@ -144,7 +181,8 @@
       color: #fff;
       margin-top: 12px;
     }
-    .vip-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.9; }
+    .vip-title { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.95; }
+    .vip-ny { font-size: 18px; font-weight: bold; color: #fde68a; margin-top: 4px; }
     .vip-name { font-size: 22px; font-weight: bold; margin: 6px 0 4px; }
     .vip-meta { font-size: 13px; opacity: 0.95; }
     .hidden { display: none; }
@@ -167,18 +205,6 @@
     <h1>Adega Argolo</h1>
     <p class="subtitle">Bem-vindo! Digite seu codigo para fazer seu pedido.</p>
 
-    <!-- BANNER COMPARTILHADO EM TODAS AS TELAS -->
-    <div class="card" id="shared-banner-card">
-      <div class="carousel-top">
-        <span>Radio Rede Dakota</span>
-        <span id="carousel-counter">1 / 3</span>
-      </div>
-      <div class="carousel-box">
-        <img id="carousel-img" alt="Banner publicitario" />
-        <div id="carousel-fallback" class="banner-fallback hidden"></div>
-      </div>
-    </div>
-
     <!-- TELA 1: LOGIN -->
     <section id="screen-login">
       <div class="card">
@@ -192,14 +218,14 @@
       <div class="card">
         <h2>Redes e Radio</h2>
         <div class="social-links">
-          <a id="link-radio" class="btn-link blue" href="https://radiorededakota.com.br" target="_blank" rel="noopener">
+          <a id="link-radio" class="btn-link blue" href="https://linktr.ee/rededakota" target="_blank" rel="noopener">
             Ouvir Radio Rede Dakota
           </a>
           <div class="grid-2">
-            <a id="link-ig-radio" class="btn-link pink" href="https://instagram.com/radiorededakota" target="_blank" rel="noopener">
+            <a id="link-ig-radio" class="btn-link pink" href="https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==" target="_blank" rel="noopener">
               Instagram da Radio
             </a>
-            <a id="link-ig-pessoal" class="btn-link purple" href="https://instagram.com/edsonargolo" target="_blank" rel="noopener">
+            <a id="link-ig-pessoal" class="btn-link purple" href="https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4" target="_blank" rel="noopener">
               Meu Instagram
             </a>
           </div>
@@ -231,13 +257,40 @@
         <input id="cfg-admin-pass" type="text" placeholder="9110" />
 
         <label for="cfg-radio-url">Link para Ouvir Radio Rede Dakota</label>
-        <input id="cfg-radio-url" type="url" placeholder="https://..." />
+        <input id="cfg-radio-url" type="url" placeholder="https://linktr.ee/rededakota" />
 
         <label for="cfg-ig-radio-url">Link Instagram da Radio</label>
-        <input id="cfg-ig-radio-url" type="url" placeholder="https://instagram.com/..." />
+        <input id="cfg-ig-radio-url" type="url" placeholder="https://www.instagram.com/..." />
 
         <label for="cfg-ig-pessoal-url">Link Meu Instagram</label>
-        <input id="cfg-ig-pessoal-url" type="url" placeholder="https://instagram.com/..." />
+        <input id="cfg-ig-pessoal-url" type="url" placeholder="https://www.instagram.com/..." />
+      </div>
+
+      <div class="card">
+        <h2>Musica no Ar e Pedidos (Play)</h2>
+        <label for="cfg-now-playing">Musica tocando no momento</label>
+        <div class="row-tight" style="margin-bottom:10px;">
+          <input id="cfg-now-playing" type="text" placeholder="Ex.: Radio Rede Dakota - Ao Vivo" />
+          <button id="btn-announce-song" class="blue" type="button">Anunciar musica</button>
+        </div>
+
+        <label for="cfg-music-overlay-sec">Tempo para a nova musica passar por cima da anterior (segundos)</label>
+        <input id="cfg-music-overlay-sec" type="number" min="3" max="30" value="5" />
+      </div>
+
+      <div class="card">
+        <h2>Sorteio da Festa</h2>
+        <label for="cfg-raffle-prize">Premio / descricao do sorteio</label>
+        <input id="cfg-raffle-prize" type="text" placeholder="Ex.: Combo especial Adega Argolo" />
+
+        <label for="cfg-raffle-extra">Participantes extras (opcional, separados por virgula)</label>
+        <input id="cfg-raffle-extra" type="text" placeholder="Ex.: Luzia, Fabio, Zanita" />
+
+        <div class="grid-2">
+          <button id="btn-run-raffle" class="amber" type="button">Sortear agora</button>
+          <button id="btn-announce-raffle" class="purple" type="button">Anunciar sorteio</button>
+        </div>
+        <div id="raffle-result" class="diag-out">Sorteio: nenhum ganhador ainda.</div>
       </div>
 
       <div class="card">
@@ -250,7 +303,7 @@
 
         <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:6px;">
           <input id="cfg-kiosk-mode" type="checkbox" style="width:auto; margin:0;" />
-          Ativar modo quiosque (ocultar barra de rolagem excessiva / foco no balcao)
+          Ativar modo quiosque (foco no balcao)
         </label>
       </div>
 
@@ -333,15 +386,29 @@
       <button id="btn-back-login" class="gray full" type="button">Voltar para o inicio</button>
     </section>
 
-    <!-- TELA 3: CARDAPIO -->
+    <!-- TELA 3: CARDAPIO + PEDIR MUSICA (PLAY) -->
     <section id="screen-menu" class="hidden">
       <div class="card">
         <h2 id="welcome-title">Bem-vindo</h2>
         <p id="welcome-question" style="margin:4px 0 8px; color:#e2e8f0;">O que voce vai querer hoje?</p>
         <div id="age-status" class="badge-ok"></div>
         <div class="grid-2">
-          <button id="btn-open-quiz" class="purple" type="button">Quiz e Cartao</button>
-          <button id="btn-logout" class="gray" type="button">Sair / Trocar codigo</button>
+          <button id="btn-open-quiz" class="purple" type="button">Cartao Feliz 2027</button>
+          <button id="btn-logout" class="gray" type="button">Voltar ao codigo</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pedir Musica (Play em tempo real)</h2>
+        <div class="live-stage">
+          <span class="live-badge">No ar</span>
+          <div id="live-song-title" class="live-song">Radio Rede Dakota - Ao Vivo</div>
+          <div id="live-song-sub" class="live-sub">Aguardando pedidos da galera...</div>
+          <div id="live-overlay" class="live-overlay hidden"></div>
+        </div>
+        <div class="row-tight">
+          <input id="music-request-input" type="text" placeholder="Digite musica ou artista..." />
+          <button id="btn-play-music" class="pink" type="button">Play</button>
         </div>
       </div>
 
@@ -365,7 +432,7 @@
       </div>
     </section>
 
-    <!-- TELA 4: QUIZ + CARTAO FINAL -->
+    <!-- TELA 4: QUIZ + CARTAO FELIZ 2027 -->
     <section id="screen-quiz" class="hidden">
       <div class="card">
         <h2>Quiz Adega Argolo & Radio Rede Dakota</h2>
@@ -375,14 +442,30 @@
         <div id="quiz-result" class="badge-ok hidden"></div>
 
         <div class="vip-card" id="vip-card">
-          <div class="vip-title">Cartao Fidelidade • Adega Argolo</div>
+          <div class="vip-title">Cartao Especial • Adega Argolo</div>
+          <div class="vip-ny">Feliz 2027! Que o novo ano seja de muita musica e alegria.</div>
           <div class="vip-name" id="vip-name">Convidado</div>
-          <div class="vip-meta" id="vip-meta">Codigo: ---- • Pedidos hoje: 0</div>
+          <div class="vip-meta" id="vip-meta">Codigo: ---- • Pedidos: 0</div>
         </div>
 
-        <button id="btn-back-menu" class="gray full" type="button" style="margin-top:12px;">Voltar para bebidas</button>
+        <div class="grid-2" style="margin-top:12px;">
+          <button id="btn-back-menu" class="green" type="button">Voltar para bebidas</button>
+          <button id="btn-card-logout" class="gray" type="button">Voltar para o codigo</button>
+        </div>
       </div>
     </section>
+
+    <!-- BANNER SEMPRE EMBAIXO (PROPAGANDA) -->
+    <div class="card" id="shared-banner-card">
+      <div class="carousel-top">
+        <span>Publicidade • Radio Rede Dakota</span>
+        <span id="carousel-counter">1 / 3</span>
+      </div>
+      <div class="carousel-box">
+        <img id="carousel-img" alt="Banner publicitario" />
+        <div id="carousel-fallback" class="banner-fallback hidden"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -433,13 +516,15 @@
     ];
 
     const STORAGE_USERS_KEY = "adega_users_v1";
-    const STORAGE_CFG_KEY = "adega_system_cfg_v3";
+    const STORAGE_CFG_KEY = "adega_system_cfg_v5";
     const STORAGE_HISTORY_KEY = "adega_consumption_history_v1";
+    const STORAGE_LIVE_KEY = "adega_live_state_v1";
 
     let bannerIndex = 0;
     let carouselTimer = null;
     let countdownTimer = null;
     let kioskIdleTimer = null;
+    let overlayTimer = null;
     let currentUser = null;
     let quizIndex = 0;
     let quizScore = 0;
@@ -474,9 +559,13 @@
     function loadSystemConfig() {
       const defaults = {
         adminPass: "9110",
-        radioUrl: "https://radiorededakota.com.br",
-        igRadioUrl: "https://instagram.com/radiorededakota",
-        igPessoalUrl: "https://instagram.com/edsonargolo",
+        radioUrl: "https://linktr.ee/rededakota",
+        igRadioUrl: "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==",
+        igPessoalUrl: "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4",
+        nowPlaying: "Radio Rede Dakota - Ao Vivo",
+        musicOverlaySec: 5,
+        rafflePrize: "Combo especial Adega Argolo",
+        raffleExtra: "",
         countdownSec: 10,
         kioskIdleSec: 0,
         kioskMode: false,
@@ -501,13 +590,64 @@
       localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
     }
 
+    function loadLiveState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LIVE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { currentSong: "Radio Rede Dakota - Ao Vivo", overlayText: "", winnerText: "" };
+    }
+
+    function saveLiveState(state) {
+      localStorage.setItem(STORAGE_LIVE_KEY, JSON.stringify(state));
+    }
+
+    function renderLiveStage(overrideText = "") {
+      const cfg = loadSystemConfig();
+      const live = loadLiveState();
+      $("live-song-title").textContent = live.currentSong || cfg.nowPlaying || "Radio Rede Dakota - Ao Vivo";
+      $("live-song-sub").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Aguardando pedidos da galera...";
+
+      const ov = $("live-overlay");
+      const msg = overrideText || live.overlayText;
+      if (msg) {
+        ov.textContent = msg;
+        ov.classList.remove("hidden");
+      } else {
+        ov.classList.add("hidden");
+      }
+    }
+
+    function triggerMusicOverlay(songText, requesterName) {
+      const cfg = loadSystemConfig();
+      const delayMs = Math.min(30, Math.max(3, Number(cfg.musicOverlaySec) || 5)) * 1000;
+      const live = loadLiveState();
+      const previousSong = live.currentSong || cfg.nowPlaying || "Radio Rede Dakota - Ao Vivo";
+
+      renderLiveStage(`Pedido de ${requesterName}: "${songText}" (sobrepondo "${previousSong}")`);
+
+      if (overlayTimer) clearTimeout(overlayTimer);
+      overlayTimer = setTimeout(() => {
+        const nextLive = { ...loadLiveState(), currentSong: songText, overlayText: "" };
+        saveLiveState(nextLive);
+        renderLiveStage();
+      }, delayMs);
+    }
+
     function applyLinksAndKiosk() {
       const cfg = loadSystemConfig();
-      $("link-radio").href = cfg.radioUrl || "https://radiorededakota.com.br";
-      $("link-ig-radio").href = cfg.igRadioUrl || "https://instagram.com/radiorededakota";
-      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://instagram.com/edsonargolo";
+      $("link-radio").href = cfg.radioUrl || "https://linktr.ee/rededakota";
+      $("link-ig-radio").href = cfg.igRadioUrl || "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==";
+      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4";
       document.body.style.userSelect = cfg.kioskMode ? "none" : "auto";
       resetKioskIdleTimer();
+    }
+
+    function logoutToCode() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      currentUser = null;
+      $("codigo-input").value = "";
+      showScreen("login");
     }
 
     function resetKioskIdleTimer() {
@@ -515,11 +655,7 @@
       const cfg = loadSystemConfig();
       const sec = Number(cfg.kioskIdleSec) || 0;
       if (sec > 0 && currentUser) {
-        kioskIdleTimer = setTimeout(() => {
-          currentUser = null;
-          $("codigo-input").value = "";
-          showScreen("login");
-        }, sec * 1000);
+        kioskIdleTimer = setTimeout(logoutToCode, sec * 1000);
       }
     }
 
@@ -809,6 +945,7 @@
         ? `${found.idade} anos - Bebidas com alcool e suco liberados.`
         : `${found.idade} anos - Apenas sucos liberados.`;
 
+      renderLiveStage();
       showScreen("menu");
 
       try {
@@ -840,7 +977,7 @@
         $("quiz-progress").textContent = "Finalizado!";
         $("quiz-question").textContent = `Voce acertou ${quizScore} de ${QUIZ_QUESTIONS.length} perguntas!`;
         $("quiz-options").innerHTML = "";
-        resBox.textContent = "Cartao Fidelidade Adega Argolo liberado abaixo!";
+        resBox.textContent = "Cartao Feliz 2027 liberado! Escolha para onde voltar abaixo.";
         resBox.classList.remove("hidden");
         return;
       }
@@ -862,10 +999,16 @@
 
     function syncConfigForm() {
       const cfg = loadSystemConfig();
+      const live = loadLiveState();
       $("cfg-admin-pass").value = cfg.adminPass || "9110";
       $("cfg-radio-url").value = cfg.radioUrl || "";
       $("cfg-ig-radio-url").value = cfg.igRadioUrl || "";
       $("cfg-ig-pessoal-url").value = cfg.igPessoalUrl || "";
+      $("cfg-now-playing").value = cfg.nowPlaying || live.currentSong || "";
+      $("cfg-music-overlay-sec").value = cfg.musicOverlaySec || 5;
+      $("cfg-raffle-prize").value = cfg.rafflePrize || "";
+      $("cfg-raffle-extra").value = cfg.raffleExtra || "";
+      $("raffle-result").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Sorteio: nenhum ganhador ainda.";
       $("cfg-countdown-sec").value = cfg.countdownSec || 10;
       $("cfg-kiosk-idle-sec").value = cfg.kioskIdleSec || 0;
       $("cfg-kiosk-mode").checked = Boolean(cfg.kioskMode);
@@ -888,6 +1031,10 @@
         radioUrl: ($("cfg-radio-url").value || "").trim(),
         igRadioUrl: ($("cfg-ig-radio-url").value || "").trim(),
         igPessoalUrl: ($("cfg-ig-pessoal-url").value || "").trim(),
+        nowPlaying: ($("cfg-now-playing").value || "").trim() || "Radio Rede Dakota - Ao Vivo",
+        musicOverlaySec: Math.min(30, Math.max(3, Number($("cfg-music-overlay-sec").value) || 5)),
+        rafflePrize: ($("cfg-raffle-prize").value || "").trim(),
+        raffleExtra: ($("cfg-raffle-extra").value || "").trim(),
         countdownSec: Math.min(60, Math.max(3, Number($("cfg-countdown-sec").value) || 10)),
         kioskIdleSec: Math.max(0, Number($("cfg-kiosk-idle-sec").value) || 0),
         kioskMode: $("cfg-kiosk-mode").checked,
@@ -908,6 +1055,55 @@
     $("btn-entrar").addEventListener("click", handleLogin);
     $("codigo-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter") handleLogin();
+    });
+
+    $("btn-play-music").addEventListener("click", () => {
+      const song = $("music-request-input").value.trim();
+      if (!song) {
+        alert("Digite o nome da musica ou artista.");
+        return;
+      }
+      const requester = currentUser ? currentUser.nome : "Convidado";
+      if (currentUser) addConsumptionRecord(currentUser, `Musica (Play): ${song}`);
+      $("music-request-input").value = "";
+      triggerMusicOverlay(song, requester);
+    });
+
+    $("btn-announce-song").addEventListener("click", () => {
+      const cfg = collectConfigForm();
+      const live = { ...loadLiveState(), currentSong: cfg.nowPlaying, overlayText: `No ar agora: ${cfg.nowPlaying}` };
+      saveLiveState(live);
+      renderLiveStage();
+      alert(`Musica anunciada: ${cfg.nowPlaying}`);
+    });
+
+    $("btn-run-raffle").addEventListener("click", () => {
+      const cfg = collectConfigForm();
+      const names = loadUsers().map((u) => u.nome);
+      const extras = (cfg.raffleExtra || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const pool = Array.from(new Set([...names, ...extras]));
+      if (!pool.length) {
+        alert("Sem participantes cadastrados para o sorteio.");
+        return;
+      }
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+      const prize = cfg.rafflePrize || "Premio Adega Argolo";
+      const text = `${winner} — ${prize}`;
+      const live = { ...loadLiveState(), winnerText: text, overlayText: `SORTEIO! Ganhador: ${text}` };
+      saveLiveState(live);
+      $("raffle-result").textContent = `Sorteio: ${text}`;
+      renderLiveStage();
+    });
+
+    $("btn-announce-raffle").addEventListener("click", () => {
+      const live = loadLiveState();
+      if (!live.winnerText) {
+        alert("Faca um sorteio primeiro.");
+        return;
+      }
+      saveLiveState({ ...live, overlayText: `ANUNCIO DE SORTEIO: ${live.winnerText}` });
+      renderLiveStage();
+      alert(`Sorteio anunciado: ${live.winnerText}`);
     });
 
     $("btn-open-config").addEventListener("click", () => {
@@ -991,12 +1187,8 @@
       showScreen("quiz");
     });
     $("btn-back-menu").addEventListener("click", () => showScreen("menu"));
-
-    $("btn-logout").addEventListener("click", () => {
-      currentUser = null;
-      $("codigo-input").value = "";
-      showScreen("login");
-    });
+    $("btn-card-logout").addEventListener("click", logoutToCode);
+    $("btn-logout").addEventListener("click", logoutToCode);
 
     ["click", "touchstart", "keydown"].forEach((ev) => {
       document.addEventListener(ev, resetKioskIdleTimer, { passive: true });
@@ -1004,6 +1196,7 @@
 
     loadUsers();
     applyLinksAndKiosk();
+    renderLiveStage();
     renderCarousel();
     startCarouselAuto();
   </script>
