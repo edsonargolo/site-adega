@@ -42,9 +42,13 @@
       margin-bottom: 10px;
     }
     .stack { display: flex; flex-direction: column; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row { display: flex; gap: 8px; align-items: center; }
     .row input { flex: 1; margin-bottom: 0; }
-    button {
+    button, a.btn-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
       border: none;
       border-radius: 8px;
       padding: 12px;
@@ -56,13 +60,26 @@
       width: 100%;
     }
     button.green { background: #16a34a; }
-    button.blue { background: #2563eb; }
+    button.blue, a.blue { background: #2563eb; }
     button.purple { background: #7c3aed; }
-    button.pink { background: #db2777; }
+    button.pink, a.pink { background: #db2777; }
     button.amber { background: #d97706; }
     button.gray { background: #475569; }
-    button.red { background: #dc2626; }
     .w-auto { width: auto; }
+
+    .carousel-top { display: flex; justify-content: space-between; font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
+    .carousel-box {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-box img { width: 100%; max-height: 280px; object-fit: cover; display: block; }
+    .banner-fallback { padding: 18px; text-align: center; font-size: 13px; color: #cbd5e1; }
 
     .list-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; max-height: 200px; overflow-y: auto; font-size: 13px; margin-bottom: 10px; }
     .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1e293b; }
@@ -83,9 +100,6 @@
       to { opacity: 1; transform: scale(1.06); }
     }
 
-    .torch-flash { position: fixed; inset: 0; background: #ffffff; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
-    .torch-flash.active { opacity: 0.98; }
-
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
     .final-card {
       position: relative;
@@ -100,11 +114,10 @@
   </style>
 </head>
 <body>
-  <div id="torch-flash" class="torch-flash"></div>
   <canvas id="confetti-canvas" class="hidden"></canvas>
 
   <div class="container">
-    <!-- FAIXA FIXA EM TODAS AS TELAS + LANTERNA -->
+    <!-- FAIXA FIXA EM TODAS AS TELAS + LANTERNA DA PLAQUINHA -->
     <div class="now-playing-bar">
       <div style="min-width:0;">
         <div class="now-playing-sub">Tocando agora</div>
@@ -119,12 +132,24 @@
         <h1>Adega Argolo</h1>
         <label for="login-code">Codigo (4 digitos)</label>
         <div class="row">
-          <input id="login-code" type="tel" maxlength="4" placeholder="1234" />
+          <input id="login-code" type="tel" maxlength="4" placeholder="0000" />
+          <button class="gray w-auto btn-paste" data-target="login-code" type="button">Colar</button>
           <button id="btn-login" class="green w-auto" type="button">Entrar</button>
         </div>
         <div id="login-msg" class="msg"></div>
         <div class="stack" style="margin-top:8px;">
           <button id="btn-open-admin-lock" class="gray" type="button">Administrador</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Redes e Radio</h2>
+        <div class="stack">
+          <a class="btn-link blue" href="https://linktr.ee/rededakota" target="_blank" rel="noopener">Ouvir Radio Rede Dakota</a>
+          <div class="grid-2">
+            <a class="btn-link pink" href="https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==" target="_blank" rel="noopener">Instagram da Radio</a>
+            <a class="btn-link" style="background:#7c3aed;" href="https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4" target="_blank" rel="noopener">Meu Instagram</a>
+          </div>
         </div>
       </div>
     </section>
@@ -134,7 +159,7 @@
       <div class="card">
         <h2>Acesso do Administrador</h2>
         <label for="admin-pass">Senha</label>
-        <input id="admin-pass" type="password" placeholder="9110" />
+        <input id="admin-pass" type="password" />
         <div class="stack">
           <button id="btn-admin-enter" class="green" type="button">Entrar</button>
           <button class="gray btn-back" type="button">Voltar</button>
@@ -152,6 +177,16 @@
           <button id="btn-toggle-quiz" class="purple" type="button">Quiz: Bloqueado</button>
         </div>
         <div id="admin-playlist" class="list-box" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Comunicacao com a Plaquinha</h2>
+        <label for="cfg-esp-ip">IP da plaquinha</label>
+        <div class="row" style="margin-bottom:10px;">
+          <input id="cfg-esp-ip" type="text" value="192.168.4.1" />
+          <button class="gray w-auto btn-paste" data-target="cfg-esp-ip" type="button">Colar</button>
+        </div>
+        <button id="btn-save-esp-ip" class="blue" type="button">Salvar IP</button>
       </div>
 
       <div class="card">
@@ -194,7 +229,6 @@
     <section id="screen-menu" class="hidden">
       <div class="card">
         <h2 id="menu-welcome">Bem-vindo</h2>
-        <div id="menu-turn-info" class="msg"></div>
         <div class="stack">
           <button id="btn-menu-music" class="pink" type="button">Pedir musica</button>
           <button id="btn-menu-catalog" class="green" type="button">Catalogo</button>
@@ -211,6 +245,7 @@
         <label for="music-search">Nome da musica ou cantor</label>
         <div class="row">
           <input id="music-search" type="text" placeholder="Digite musica ou cantor..." />
+          <button class="gray w-auto btn-paste" data-target="music-search" type="button">Colar</button>
           <button id="btn-search-music" class="blue w-auto" type="button">Buscar</button>
         </div>
         <div id="music-result" class="msg"></div>
@@ -231,12 +266,25 @@
       </div>
     </section>
 
-    <!-- TELA 6.1: CONFIRMAR COPO (PISCANDO) -->
+    <!-- TELA 6.0: CONFIRMACAO DE PRESENCA NA FRENTE DA ADEGA -->
+    <section id="screen-presence" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Confirmacao na frente da adega</h2>
+        <p id="presence-status" class="msg">Verificando se ha pessoa na frente da adega...</p>
+        <div class="stack">
+          <button id="btn-check-presence" class="blue" type="button">Verificar sensor da plaquinha</button>
+          <button id="btn-confirm-presence" class="green" type="button">Confirmar: estou na frente da adega</button>
+          <button class="gray btn-back" type="button">Voltar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 6.1: CONFIRMAR COPO -->
     <section id="screen-cup-confirm" class="hidden">
       <div class="card" style="text-align:center;">
         <h2>Confirmacao do copo</h2>
-        <p class="msg">Você tem certeza que o seu copo está no local certo? A luzinha está piscando para indicar.</p>
-        <div id="cup-blink-led" class="led-preview" style="background:#f59e0b;"></div>
+        <p class="msg">Voce tem certeza que o seu copo esta no local certo? A luzinha esta piscando para indicar.</p>
+        <div class="led-preview" style="background:#f59e0b;"></div>
         <div id="cup-timeout-label" class="msg">Tempo restante: 60s</div>
         <div class="stack">
           <button id="btn-cup-yes" class="green" type="button">Sim, confirmar</button>
@@ -248,7 +296,7 @@
     <!-- TELA 6.2: DESAFIO DE COR DO LED -->
     <section id="screen-color-check" class="hidden">
       <div class="card" style="text-align:center;">
-        <h2>Qual cor está aparecendo no LED?</h2>
+        <h2>Qual cor esta aparecendo no LED?</h2>
         <div id="target-led-swatch" class="led-preview" style="animation:none;"></div>
         <div id="color-timeout-label" class="msg">Tempo restante: 60s</div>
         <div class="stack">
@@ -286,26 +334,59 @@
       <div class="final-card">
         <div style="font-size:22px; font-weight:bold; color:#fde047; margin-bottom:10px;">Feliz 2027!</div>
         <p style="font-size:16px; line-height:1.5; margin:0;">
-          <strong>Edson e Emerson</strong> desejam a você um <strong>Feliz 2027</strong> e muito obrigado por ter comparecido na festa!
+          <strong>Edson e Emerson</strong> desejam a voce um <strong>Feliz 2027</strong> e muito obrigado por ter comparecido na festa!
         </p>
       </div>
       <div style="margin-top:12px;">
         <button class="gray btn-back" type="button">Voltar</button>
       </div>
     </section>
+
+    <!-- CARROSSEL DE POSTERES / BANNERS (SEMPRE EMBAIXO) -->
+    <div class="card" id="shared-banner-card">
+      <div class="carousel-top">
+        <span>Publicidade • Radio Rede Dakota</span>
+        <span id="carousel-counter">1 / 3</span>
+      </div>
+      <div class="carousel-box">
+        <img id="carousel-img" alt="Banner publicitario" />
+        <div id="carousel-fallback" class="banner-fallback hidden"></div>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
       const $ = (id) => document.getElementById(id);
       const ADMIN_PASS = "9110";
-      const ESP_IP = "192.168.4.1";
+
+      const BANNERS = [
+        {
+          raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg",
+          fallback: "https://github.com/edsonargolo/site-adega/blob/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg?raw=true",
+          label: "Poster 1"
+        },
+        {
+          raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg",
+          fallback: "https://github.com/edsonargolo/site-adega/blob/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg?raw=true",
+          label: "Poster 2"
+        },
+        {
+          raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg",
+          fallback: "https://github.com/edsonargolo/site-adega/blob/main/DIRET%C3%93RIOS.jpg?raw=true",
+          label: "Poster 3"
+        }
+      ];
+
+      let espIp = "192.168.4.1";
+      let torchOn = false;
+      let presenceConfirmed = false;
 
       let users = [
         { codigo: "1234", nome: "Edson", idade: 26 },
         { codigo: "1616", nome: "Convidado 16", idade: 16 }
       ];
-      let queue = []; // { codigo, nome }
+      let queue = [];
       let currentUser = null;
       let screenHistory = ["login"];
 
@@ -322,11 +403,11 @@
       let matchedTrack = null;
       let pendingDrink = null;
       let targetLedColor = "Verde";
-      let torchTrack = null;
       let pourInterval = null;
       let stepTimeoutTimer = null;
       let finalTimeout = null;
       let confettiAnim = null;
+      let bannerIdx = 0;
 
       const CATALOG = [
         { nome: "Suco Natural", canal: 1, alcool: false },
@@ -335,12 +416,16 @@
         { nome: "Cachaca", canal: 4, alcool: true }
       ];
 
-      function isTurnOwner() {
-        return Boolean(currentUser && queue.length && queue[0].codigo === currentUser.codigo);
+      function normalizeIp(val) {
+        return String(val || "192.168.4.1").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
       }
 
       function sendEsp(path) {
-        fetch(`http://${ESP_IP}${path}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+        fetch(`http://${espIp}${path}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+      }
+
+      function isTurnOwner() {
+        return Boolean(currentUser && queue.length && queue[0].codigo === currentUser.codigo);
       }
 
       function setTurnLed(colorName) {
@@ -348,8 +433,54 @@
         sendEsp(`/led?cor=${encodeURIComponent(colorName.toLowerCase())}`);
       }
 
+      // Botao Colar em campos
+      document.querySelectorAll(".btn-paste").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = $(btn.getAttribute("data-target"));
+          if (!target) return;
+          target.focus();
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              const txt = (await navigator.clipboard.readText()).trim();
+              if (txt) {
+                target.value = txt.slice(0, target.maxLength || txt.length);
+                return;
+              }
+            }
+          } catch (_) {}
+          document.execCommand("paste");
+        });
+      });
+
+      function renderBanner() {
+        const b = BANNERS[bannerIdx];
+        const img = $("carousel-img");
+        const fb = $("carousel-fallback");
+        $("carousel-counter").textContent = `${bannerIdx + 1} / ${BANNERS.length}`;
+        fb.classList.add("hidden");
+        img.style.display = "block";
+        img.dataset.fb = "0";
+        img.onerror = () => {
+          if (img.dataset.fb === "0" && b.fallback) {
+            img.dataset.fb = "1";
+            img.src = b.fallback;
+            return;
+          }
+          img.style.display = "none";
+          fb.textContent = `${b.label} indisponivel no momento.`;
+          fb.classList.remove("hidden");
+        };
+        img.src = b.raw;
+      }
+
+      $("btn-global-torch").addEventListener("click", () => {
+        torchOn = !torchOn;
+        sendEsp(`/lanterna?estado=${torchOn ? 1 : 0}`);
+        $("btn-global-torch").textContent = torchOn ? "Lanterna: ON" : "Lanterna";
+      });
+
       function showScreen(name, push = true) {
-        ["login", "admin-lock", "admin", "waiting", "menu", "music", "catalog", "cup-confirm", "color-check", "quiz", "pour", "final"].forEach((s) => {
+        ["login", "admin-lock", "admin", "waiting", "menu", "music", "catalog", "presence", "cup-confirm", "color-check", "quiz", "pour", "final"].forEach((s) => {
           $("screen-" + s).classList.toggle("hidden", s !== name);
         });
         if (push && screenHistory[screenHistory.length - 1] !== name) screenHistory.push(name);
@@ -364,6 +495,7 @@
         if (queue.length) queue.shift();
         currentUser = null;
         pendingDrink = null;
+        presenceConfirmed = false;
         screenHistory = ["login"];
         showScreen("login", false);
       }
@@ -382,29 +514,6 @@
       }
       document.querySelectorAll(".btn-back").forEach((b) => b.addEventListener("click", goBack));
 
-      // Lanterna branca em todas as telas
-      async function toggleTorch() {
-        const flash = $("torch-flash");
-        try {
-          if (!torchTrack && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-            const track = stream.getVideoTracks()[0];
-            const caps = track.getCapabilities ? track.getCapabilities() : {};
-            if (caps.torch) {
-              torchTrack = track;
-              await track.applyConstraints({ advanced: [{ torch: true }] });
-              return;
-            }
-            track.stop();
-          }
-          if (torchTrack) { torchTrack.stop(); torchTrack = null; return; }
-        } catch (_) {}
-        flash.classList.add("active");
-        setTimeout(() => flash.classList.remove("active"), 1800);
-      }
-      $("btn-global-torch").addEventListener("click", toggleTorch);
-
-      // Embaralhamento anti-repeticao (mesma musica ou mesmo cantor longe)
       function parseFileName(fileName) {
         const clean = fileName.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
         const parts = clean.split(" - ");
@@ -505,33 +614,25 @@
           : '<div class="list-item">Nenhum pedido pendente.</div>';
       }
 
-      // Sala de espera
       function renderWaitingScreen() {
         const pos = queue.findIndex((q) => q.codigo === currentUser.codigo);
         const ahead = pos > 0 ? queue.slice(0, pos).map((q) => q.nome).join(", ") : "";
-        $("waiting-ahead").textContent = pos > 0
-          ? `Ha ${pos} pessoa(s) na frente aguardando: ${ahead}.`
-          : "Sua vez chegou!";
+        $("waiting-ahead").textContent = pos > 0 ? `Ha ${pos} pessoa(s) na frente: ${ahead}.` : "Sua vez chegou!";
         $("waiting-list").innerHTML = queue.map((q, i) => `<div class="list-item"><span>${i + 1}. ${q.nome}</span></div>`).join("");
       }
 
       function openMenuForUser() {
         const pos = queue.findIndex((q) => q.codigo === currentUser.codigo);
-        if (pos > 0) {
-          renderWaitingScreen();
-          showScreen("waiting");
-          return;
-        }
+        if (pos > 0) { renderWaitingScreen(); showScreen("waiting"); return; }
         setTurnLed("azul");
         $("menu-welcome").textContent = `${currentUser.nome}, bem-vindo!`;
-        $("menu-turn-info").textContent = isTurnOwner() ? "Voce e o usuario da vez (LED azul no login)." : "Aguardando vez.";
         showScreen("menu");
       }
 
       function doLogin() {
         const code = ($("login-code").value || "").trim();
         const found = users.find((u) => u.codigo === code);
-        if (!found) { $("login-msg").textContent = "Codigo invalido. Teste 1234 ou 1616."; return; }
+        if (!found) { $("login-msg").textContent = "Codigo nao encontrado."; return; }
         $("login-msg").textContent = "";
         currentUser = found;
         if (!queue.some((q) => q.codigo === found.codigo)) queue.push({ codigo: found.codigo, nome: found.nome });
@@ -544,11 +645,14 @@
       $("btn-refresh-waiting").addEventListener("click", openMenuForUser);
       $("btn-next-queue").addEventListener("click", () => { queue.shift(); renderAdminLists(); });
 
-      // Admin lock
       $("btn-open-admin-lock").addEventListener("click", () => { $("admin-pass").value = ""; showScreen("admin-lock"); });
       $("btn-admin-enter").addEventListener("click", () => {
-        if ($("admin-pass").value === ADMIN_PASS) { renderAdminLists(); showScreen("admin"); }
+        if ($("admin-pass").value === ADMIN_PASS) { $("cfg-esp-ip").value = espIp; renderAdminLists(); showScreen("admin"); }
         else alert("Senha incorreta.");
+      });
+      $("btn-save-esp-ip").addEventListener("click", () => {
+        espIp = normalizeIp($("cfg-esp-ip").value) || "192.168.4.1";
+        $("cfg-esp-ip").value = espIp;
       });
       $("btn-toggle-quiz").addEventListener("click", () => {
         quizOpen = !quizOpen;
@@ -566,10 +670,8 @@
         if (!/^\d{4}$/.test(codigo) || !nome || !idade) { alert("Preencha codigo, nome e idade."); return; }
         users = [...users.filter((u) => u.codigo !== codigo), { codigo, nome, idade }];
         $("new-user-code").value = ""; $("new-user-name").value = ""; $("new-user-age").value = "";
-        alert("Usuario salvo.");
       });
 
-      // Menu
       $("btn-menu-music").addEventListener("click", () => {
         setTurnLed("verde");
         matchedTrack = null;
@@ -611,7 +713,6 @@
         renderAdminLists();
       });
 
-      // Catalogo + fluxo da cachaca (confirmacao copo + cor aleatoria + timeout 60s)
       function startStepTimeout(labelId, onExpire) {
         clearStepTimer();
         let sec = 60;
@@ -622,6 +723,39 @@
           if (sec <= 0) { clearStepTimer(); onExpire(); }
         }, 1000);
       }
+
+      function proceedAfterPresence() {
+        if (!pendingDrink) return;
+        if (pendingDrink.alc) {
+          setTurnLed("amarelo");
+          showScreen("cup-confirm");
+          startStepTimeout("cup-timeout-label", passTurnAndReset);
+        } else {
+          startPour(pendingDrink);
+        }
+      }
+
+      $("btn-check-presence").addEventListener("click", async () => {
+        $("presence-status").textContent = "Consultando sensor /presenca na plaquinha...";
+        try {
+          const res = await fetch(`http://${espIp}/presenca`, { cache: "no-store" });
+          const txt = (await res.text()).toLowerCase();
+          if (txt.includes("1") || txt.includes("true") || txt.includes("ok")) {
+            presenceConfirmed = true;
+            $("presence-status").textContent = "Presenca confirmada pela plaquinha!";
+            proceedAfterPresence();
+          } else {
+            $("presence-status").textContent = "Ninguem detectado na frente da adega.";
+          }
+        } catch (_) {
+          $("presence-status").textContent = "Sem resposta do sensor. Confirme manualmente se estiver na frente.";
+        }
+      });
+
+      $("btn-confirm-presence").addEventListener("click", () => {
+        presenceConfirmed = true;
+        proceedAfterPresence();
+      });
 
       $("btn-menu-catalog").addEventListener("click", () => {
         setTurnLed("verde");
@@ -636,13 +770,9 @@
         $("catalog-list").querySelectorAll("button").forEach((btn) => {
           btn.addEventListener("click", () => {
             pendingDrink = { nome: btn.getAttribute("data-nome"), canal: Number(btn.getAttribute("data-canal")), alc: btn.getAttribute("data-alc") === "1" };
-            if (pendingDrink.alc) {
-              setTurnLed("amarelo");
-              showScreen("cup-confirm");
-              startStepTimeout("cup-timeout-label", passTurnAndReset);
-            } else {
-              startPour(pendingDrink);
-            }
+            presenceConfirmed = false;
+            $("presence-status").textContent = "Confirme se voce esta na frente da adega antes de liberar.";
+            showScreen("presence");
           });
         });
         showScreen("catalog");
@@ -666,7 +796,7 @@
       document.querySelectorAll(".color-choice").forEach((btn) => {
         btn.addEventListener("click", () => {
           if (btn.getAttribute("data-color") !== targetLedColor) {
-            alert("Cor incorreta! Selecione a cor que esta aparecendo no LED.");
+            alert("Cor incorreta!");
             return;
           }
           clearStepTimer();
@@ -675,6 +805,7 @@
       });
 
       function startPour(drink) {
+        if (!presenceConfirmed) { showScreen("presence"); return; }
         if (isTurnOwner()) sendEsp(`/rele?canal=${drink.canal}&estado=1`);
         let rem = 5;
         $("pour-timer").textContent = String(rem);
@@ -687,7 +818,6 @@
         }, 1000);
       }
 
-      // Confetes + cartao final
       function startConfetti() {
         const canvas = $("confetti-canvas");
         const ctx = canvas.getContext("2d");
@@ -715,7 +845,6 @@
         finalTimeout = setTimeout(() => { stopConfetti(); passTurnAndReset(); }, 6000);
       }
 
-      // Quiz
       $("btn-menu-quiz").addEventListener("click", () => {
         setTurnLed("verde");
         $("quiz-msg").textContent = "Deseja participar?";
@@ -729,6 +858,9 @@
           `<button class="blue" style="margin-bottom:6px;" type="button">${o}</button>`
         ).join("");
       });
+
+      renderBanner();
+      setInterval(() => { bannerIdx = (bannerIdx + 1) % BANNERS.length; renderBanner(); }, 5000);
     })();
   </script>
 </body>
