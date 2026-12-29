@@ -3,25 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adega Argolo - Bem-vindo</title>
+  <title>Adega Argolo</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 14px; }
     .container { max-width: 560px; margin: 0 auto; }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+
+    .now-playing-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #020617;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
     }
-    h1 { font-size: 24px; margin: 0 0 6px; text-align: center; color: #38bdf8; }
-    .subtitle { text-align: center; font-size: 14px; color: #cbd5e1; margin: 0 0 14px; }
-    h2 { font-size: 18px; margin: 0 0 10px; color: #f1f5f9; }
-    h3 { font-size: 15px; margin: 12px 0 8px; color: #93c5fd; }
+    .now-playing-title { font-weight: bold; color: #7dd3fc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .now-playing-sub { font-size: 11px; color: #94a3b8; }
+
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    h1 { font-size: 22px; margin: 0 0 10px; text-align: center; color: #38bdf8; }
+    h2 { font-size: 17px; margin: 0 0 10px; color: #f1f5f9; }
     label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
-    input, select {
+    input {
       width: 100%;
       padding: 11px 12px;
       border: 1px solid #475569;
@@ -31,1175 +41,695 @@
       font-size: 15px;
       margin-bottom: 10px;
     }
+    .stack { display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; gap: 8px; align-items: center; }
-    .row input { flex: 1; margin-bottom: 0; text-align: center; letter-spacing: 6px; font-weight: bold; font-size: 18px; }
-    .row-tight { display: flex; gap: 8px; align-items: center; }
-    .row-tight input { flex: 1; margin-bottom: 0; letter-spacing: normal; text-align: left; font-size: 14px; font-weight: normal; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    button, a.btn-link {
-      display: inline-block;
-      text-align: center;
-      text-decoration: none;
+    .row input { flex: 1; margin-bottom: 0; }
+    button {
       border: none;
       border-radius: 8px;
-      padding: 11px 12px;
+      padding: 12px;
       font-size: 14px;
       font-weight: bold;
       cursor: pointer;
       color: #fff;
       background: #334155;
+      width: 100%;
     }
-    button.green, a.green { background: #16a34a; }
-    button.blue, a.blue { background: #2563eb; }
-    button.purple, a.purple { background: #7c3aed; }
-    button.pink, a.pink { background: #db2777; }
-    button.amber, a.amber { background: #d97706; }
+    button.green { background: #16a34a; }
+    button.blue { background: #2563eb; }
+    button.purple { background: #7c3aed; }
+    button.pink { background: #db2777; }
+    button.amber { background: #d97706; }
     button.gray { background: #475569; }
     button.red { background: #dc2626; }
-    .full { width: 100%; }
+    .w-auto { width: auto; }
 
-    .led-bar-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-    .led-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 12px #38bdf8;
-      flex-shrink: 0;
-    }
-    .led-dot.green { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
-    .led-dot.amber { background: #f59e0b; box-shadow: 0 0 14px #f59e0b; }
-    .led-meter { flex: 1; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .led-fill { height: 100%; width: 40%; background: #38bdf8; transition: width 0.35s ease, background 0.35s ease; }
-
-    .carousel-top { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
-    .carousel-box {
-      position: relative;
-      background: #020617;
-      border-radius: 10px;
-      overflow: hidden;
-      min-height: 210px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .carousel-box img { width: 100%; height: auto; max-height: 290px; object-fit: cover; display: block; opacity: 1; transition: opacity 0.6s ease; }
-    .carousel-box img.fading { opacity: 0.15; }
-    .banner-fallback { color: #f8fafc; padding: 20px; text-align: center; font-size: 14px; }
-
-    .live-stage {
-      border: 1px solid #38bdf8;
-      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-    .live-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: bold;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      background: #ef4444;
-      color: #fff;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-    .live-song { font-size: 17px; font-weight: bold; color: #f8fafc; }
-    .live-sub { font-size: 12px; color: #bae6fd; margin-top: 4px; }
-    .live-overlay {
-      margin-top: 8px;
-      background: rgba(2, 6, 23, 0.92);
-      border-left: 4px solid #fbbf24;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      color: #fde68a;
-    }
-
-    .queue-box {
-      background: #451a03;
-      border: 1px solid #d97706;
-      color: #fde68a;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      font-size: 14px;
-    }
-    .queue-list { margin-top: 8px; font-size: 13px; color: #fef3c7; }
-    .badge-ok { color: #4ade80; font-weight: bold; margin: 6px 0 12px; font-size: 14px; }
-    .warn-box {
-      background: #451a03;
-      border: 1px solid #b45309;
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .error-box {
-      background: #450a0a;
-      border: 1px solid #dc2626;
-      color: #fecaca;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 13px;
-      word-break: break-word;
-      margin-bottom: 12px;
-    }
-    .product-item {
-      border: 1px solid #334155;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .product-meta { font-size: 12px; color: #94a3b8; }
-    .history-box {
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      min-height: 110px;
-      max-height: 240px;
-      overflow-y: auto;
-      font-size: 13px;
-      background: #0f172a;
-      color: #e2e8f0;
-    }
-    .history-line { margin-bottom: 8px; border-bottom: 1px solid #1e293b; padding-bottom: 6px; }
-    .user-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-      padding: 8px 0;
-      font-size: 14px;
-      gap: 8px;
-    }
-    .social-links { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
-    .quiz-option { width: 100%; text-align: left; margin-bottom: 8px; background: #0f172a; border: 1px solid #475569; }
-    .quiz-option:hover { border-color: #38bdf8; }
-    .countdown-num { font-size: 52px; font-weight: bold; text-align: center; color: #38bdf8; margin: 12px 0; }
+    .list-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; max-height: 200px; overflow-y: auto; font-size: 13px; margin-bottom: 10px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1e293b; }
+    .list-item:last-child { border-bottom: none; }
+    .msg { font-size: 13px; color: #fde68a; margin: 8px 0; }
     .hidden { display: none; }
-    .hint { font-size: 12px; color: #94a3b8; margin-top: -4px; margin-bottom: 10px; }
-    .diag-out {
-      margin-top: 10px;
-      font-size: 12px;
-      background: #020617;
-      color: #a5f3fc;
-      padding: 10px;
-      border-radius: 8px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      border: 1px solid #334155;
+
+    .led-preview {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 10px auto;
+      border: 2px solid #fff;
+      animation: blinkLed 0.7s infinite alternate;
+    }
+    @keyframes blinkLed {
+      from { opacity: 0.25; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1.06); }
+    }
+
+    .torch-flash { position: fixed; inset: 0; background: #ffffff; z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .torch-flash.active { opacity: 0.98; }
+
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 80; }
+    .final-card {
+      position: relative;
+      z-index: 85;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+      border: 2px solid #fde047;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      color: #fff;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Adega Argolo</h1>
-    <p class="subtitle">Bem-vindo! Digite seu codigo para entrar.</p>
+  <div id="torch-flash" class="torch-flash"></div>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
 
-    <div class="led-bar-wrap">
-      <div id="led-dot" class="led-dot"></div>
-      <div id="led-label">Luz: Azul (Login)</div>
-      <div class="led-meter"><div id="led-fill" class="led-fill"></div></div>
-      <div id="led-pct">40%</div>
+  <div class="container">
+    <!-- FAIXA FIXA EM TODAS AS TELAS + LANTERNA -->
+    <div class="now-playing-bar">
+      <div style="min-width:0;">
+        <div class="now-playing-sub">Tocando agora</div>
+        <div id="bar-track" class="now-playing-title">Nenhuma musica carregada</div>
+      </div>
+      <button id="btn-global-torch" class="amber w-auto" type="button" style="padding:8px 10px; font-size:12px;">Lanterna</button>
     </div>
 
     <!-- TELA 1: LOGIN -->
     <section id="screen-login">
       <div class="card">
-        <label for="codigo-input">Insira seu codigo (4 digitos)</label>
+        <h1>Adega Argolo</h1>
+        <label for="login-code">Codigo (4 digitos)</label>
         <div class="row">
-          <input id="codigo-input" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" />
-          <button id="btn-entrar" class="green" type="button">Entrar</button>
+          <input id="login-code" type="tel" maxlength="4" placeholder="1234" />
+          <button id="btn-login" class="green w-auto" type="button">Entrar</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Redes e Radio</h2>
-        <div class="social-links">
-          <a id="link-radio" class="btn-link blue" href="https://linktr.ee/rededakota" target="_blank" rel="noopener">
-            Ouvir Radio Rede Dakota
-          </a>
-          <div class="grid-2">
-            <a id="link-ig-radio" class="btn-link pink" href="https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==" target="_blank" rel="noopener">
-              Instagram da Radio
-            </a>
-            <a id="link-ig-pessoal" class="btn-link purple" href="https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4" target="_blank" rel="noopener">
-              Meu Instagram
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <button id="btn-open-config" class="gray full" type="button">Configuracao</button>
-    </section>
-
-    <!-- TELA 1.5: SENHA DA CONFIGURACAO -->
-    <section id="screen-config-lock" class="hidden">
-      <div class="card">
-        <h2>Acesso restrito</h2>
-        <p class="hint" style="margin-top:0;">Digite a senha para abrir a configuracao.</p>
-        <label for="admin-pass-input">Senha</label>
-        <input id="admin-pass-input" type="password" placeholder="Digite a senha" />
-        <div class="grid-2">
-          <button id="btn-unlock-config" class="green" type="button">Entrar</button>
-          <button id="btn-cancel-lock" class="gray" type="button">Voltar</button>
+        <div id="login-msg" class="msg"></div>
+        <div class="stack" style="margin-top:8px;">
+          <button id="btn-open-admin-lock" class="gray" type="button">Administrador</button>
         </div>
       </div>
     </section>
 
-    <!-- TELA 2: CONFIGURACAO -->
-    <section id="screen-config" class="hidden">
+    <!-- TELA 2: SENHA ADMIN -->
+    <section id="screen-admin-lock" class="hidden">
       <div class="card">
-        <h2>Seguranca e Links</h2>
-        <label for="cfg-admin-pass">Senha da Configuracao (padrao: 9110)</label>
-        <input id="cfg-admin-pass" type="text" placeholder="9110" />
-
-        <label for="cfg-radio-url">Link para Ouvir Radio Rede Dakota</label>
-        <input id="cfg-radio-url" type="url" placeholder="https://linktr.ee/rededakota" />
-
-        <label for="cfg-ig-radio-url">Link Instagram da Radio</label>
-        <input id="cfg-ig-radio-url" type="url" placeholder="https://www.instagram.com/..." />
-
-        <label for="cfg-ig-pessoal-url">Link Meu Instagram</label>
-        <input id="cfg-ig-pessoal-url" type="url" placeholder="https://www.instagram.com/..." />
+        <h2>Acesso do Administrador</h2>
+        <label for="admin-pass">Senha</label>
+        <input id="admin-pass" type="password" placeholder="9110" />
+        <div class="stack">
+          <button id="btn-admin-enter" class="green" type="button">Entrar</button>
+          <button class="gray btn-back" type="button">Voltar</button>
+        </div>
       </div>
+    </section>
 
+    <!-- TELA 3: ADMIN + PLAY -->
+    <section id="screen-admin" class="hidden">
       <div class="card">
-        <h2>Quiz Controlado por Voce</h2>
-        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
-          <input id="cfg-quiz-open" type="checkbox" style="width:auto; margin:0;" />
-          Quiz liberado agora para os usuarios
-        </label>
-        <label for="cfg-quiz-question">Pergunta do quiz</label>
-        <input id="cfg-quiz-question" type="text" placeholder="Ex.: Qual musica toca agora?" />
-        <label for="cfg-quiz-opt1">Opcao 1</label>
-        <input id="cfg-quiz-opt1" type="text" placeholder="Opcao A" />
-        <label for="cfg-quiz-opt2">Opcao 2</label>
-        <input id="cfg-quiz-opt2" type="text" placeholder="Opcao B" />
-        <label for="cfg-quiz-opt3">Opcao 3</label>
-        <input id="cfg-quiz-opt3" type="text" placeholder="Opcao C" />
-        <div id="quiz-waiting-admin" class="diag-out">Aguardando quiz: nenhum usuario esperando no momento.</div>
+        <h2>Play - Playlist da Sessao (Aleatoria + Anti-Repeticao)</h2>
+        <input id="file-picker" type="file" accept="audio/*" multiple />
+        <div class="stack">
+          <button id="btn-play-playlist" class="green" type="button">Play</button>
+          <button id="btn-toggle-quiz" class="purple" type="button">Quiz: Bloqueado</button>
+        </div>
+        <div id="admin-playlist" class="list-box" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
         <h2>Fila de Espera</h2>
-        <div id="admin-queue-list" class="history-box"></div>
-        <div class="grid-2" style="margin-top:8px;">
-          <button id="btn-advance-queue" class="green" type="button">Chamar proximo da fila</button>
-          <button id="btn-clear-queue" class="red" type="button">Limpar fila</button>
-        </div>
+        <div id="admin-queue" class="list-box"></div>
+        <button id="btn-next-queue" class="blue" type="button">Chamar proximo da fila</button>
       </div>
 
       <div class="card">
-        <h2>Musica Tocando ao Vivo e Pedidos</h2>
-        <label for="cfg-now-playing">Musica tocando ao vivo</label>
-        <div class="row-tight" style="margin-bottom:10px;">
-          <input id="cfg-now-playing" type="text" placeholder="Ex.: Sertanejo - Ao Vivo" />
-          <button id="btn-announce-song" class="blue" type="button">Anunciar musica</button>
-        </div>
-
-        <label for="cfg-music-overlay-sec">Tempo para a nova musica passar por cima da anterior (segundos)</label>
-        <input id="cfg-music-overlay-sec" type="number" min="3" max="30" value="5" />
+        <h2>Pedidos de Musica</h2>
+        <div id="admin-requests" class="list-box"></div>
+        <button id="btn-approve-requests" class="amber" type="button">Liberar / Resetar limite de 3</button>
       </div>
 
       <div class="card">
-        <h2>Sorteio da Festa</h2>
-        <label for="cfg-raffle-prize">Premio / descricao do sorteio</label>
-        <input id="cfg-raffle-prize" type="text" placeholder="Ex.: Combo especial Adega Argolo" />
-
-        <label for="cfg-raffle-extra">Participantes extras (opcional, separados por virgula)</label>
-        <input id="cfg-raffle-extra" type="text" placeholder="Ex.: Luzia, Fabio, Zanita" />
-
-        <div class="grid-2">
-          <button id="btn-run-raffle" class="amber" type="button">Sortear agora</button>
-          <button id="btn-announce-raffle" class="purple" type="button">Anunciar sorteio</button>
-        </div>
-        <div id="raffle-result" class="diag-out">Sorteio: nenhum ganhador ainda.</div>
+        <h2>Cadastrar Usuario</h2>
+        <input id="new-user-code" type="tel" maxlength="4" placeholder="Codigo (4 digitos)" />
+        <input id="new-user-name" type="text" placeholder="Nome" />
+        <input id="new-user-age" type="number" min="1" max="120" placeholder="Idade" />
+        <button id="btn-save-user" class="green" type="button">Salvar usuario</button>
       </div>
 
-      <div class="card">
-        <h2>Modo Quiosque e Contagem</h2>
-        <label for="cfg-countdown-sec">Tempo da contagem regressiva ao pedir (segundos)</label>
-        <input id="cfg-countdown-sec" type="number" min="3" max="60" value="10" />
-
-        <label for="cfg-kiosk-idle-sec">Retorno automatico ao inicio em quiosque (0 = desligado)</label>
-        <input id="cfg-kiosk-idle-sec" type="number" min="0" max="300" value="0" />
-
-        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:6px;">
-          <input id="cfg-kiosk-mode" type="checkbox" style="width:auto; margin:0;" />
-          Ativar modo quiosque (foco no balcao)
-        </label>
-      </div>
-
-      <div class="card">
-        <h2>Cadastrar Usuario (Codigo / Login)</h2>
-        <label for="cfg-codigo">Codigo (4 digitos)</label>
-        <input id="cfg-codigo" type="tel" inputmode="numeric" maxlength="4" placeholder="Ex.: 1234" />
-
-        <div class="grid-2">
-          <div>
-            <label for="cfg-nome">Nome</label>
-            <input id="cfg-nome" type="text" placeholder="Ex.: Edson" />
-          </div>
-          <div>
-            <label for="cfg-idade">Idade</label>
-            <input id="cfg-idade" type="number" min="1" max="120" placeholder="Ex.: 26" />
-          </div>
-        </div>
-
-        <button id="btn-save-user" class="green full" type="button">Salvar usuario</button>
-        <div id="users-list" style="margin-top: 12px;"></div>
-      </div>
-
-      <div class="card">
-        <h2>Historico dos Usuarios (Consumo)</h2>
-        <label for="cfg-history-filter">Filtrar por usuario</label>
-        <select id="cfg-history-filter">
-          <option value="ALL">Todos os usuarios</option>
-        </select>
-        <div id="consumption-box" class="history-box"></div>
-        <button id="btn-clear-history" class="red full" type="button" style="margin-top:8px;">Limpar historico</button>
-      </div>
-
-      <div class="card">
-        <h2>Controle da Plaquinha (ESP-12E)</h2>
-        <label for="esp-ip">IP local da plaquinha</label>
-        <input id="esp-ip" type="text" placeholder="192.168.4.1" />
-        <div class="hint">No modo AP da rede Adega-ESP, o IP padrao e 192.168.4.1.</div>
-
-        <label for="esp-pulse">Duracao do pulso do rele (segundos)</label>
-        <input id="esp-pulse" type="number" min="1" max="30" value="3" />
-        <div class="hint">Nota: o temporizador do navegador nao le o firmware; confira se o ESP-12E usa o mesmo tempo.</div>
-
-        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
-          <input id="esp-enabled" type="checkbox" style="width:auto; margin:0;" />
-          Acionar rele ao confirmar pedido (HTTP local)
-        </label>
-
-        <div class="grid-2">
-          <button id="btn-esp-status" class="blue" type="button">Testar /status</button>
-          <button id="btn-esp-led" class="gray" type="button">Testar /teste-led</button>
-        </div>
-        <div class="grid-4">
-          <button class="green" type="button" data-test-rele="1">Rele 1</button>
-          <button class="green" type="button" data-test-rele="2">Rele 2</button>
-          <button class="green" type="button" data-test-rele="3">Rele 3</button>
-          <button class="green" type="button" data-test-rele="4">Rele 4</button>
-        </div>
-        <div id="esp-diag" class="diag-out">Diagnostico ESP: aguardando teste.</div>
-      </div>
-
-      <div class="card">
-        <h2>Catalogo e Supabase</h2>
-        <label for="sb-url">Supabase URL</label>
-        <input id="sb-url" type="text" placeholder="https://SEU-PROJETO.supabase.co" />
-
-        <label for="sb-key">Supabase anon key</label>
-        <input id="sb-key" type="text" placeholder="eyJ..." />
-
-        <label for="sb-table">Tabela preferencial</label>
-        <input id="sb-table" type="text" placeholder="produtos_adega" />
-
-        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
-          <input id="sb-fallback" type="checkbox" style="width:auto; margin:0;" />
-          Usar catalogo local de fallback se o Supabase falhar
-        </label>
-
-        <button id="btn-save-sb" class="blue full" type="button">Salvar configuracoes</button>
-      </div>
-
-      <button id="btn-back-login" class="gray full" type="button">Voltar para o inicio</button>
+      <button class="gray btn-back" type="button">Voltar</button>
     </section>
 
-    <!-- TELA 3: INICIO POS-CODIGO -->
+    <!-- TELA 3.5: SALA DE ESPERA -->
+    <section id="screen-waiting" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Sala de espera</h2>
+        <p id="waiting-ahead" class="msg"></p>
+        <div id="waiting-list" class="list-box" style="text-align:left;"></div>
+        <div class="stack">
+          <button id="btn-refresh-waiting" class="blue" type="button">Atualizar fila</button>
+          <button class="gray btn-back" type="button">Voltar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 4: MENU POS-CODIGO -->
     <section id="screen-menu" class="hidden">
       <div class="card">
-        <h2 id="welcome-title">Bem-vindo</h2>
-        <p id="welcome-question" style="margin:4px 0 8px; color:#e2e8f0;">O que voce deseja?</p>
-        <div id="age-status" class="badge-ok"></div>
-        <div class="grid-3">
-          <button id="btn-go-music" class="pink" type="button">Pedir musica</button>
-          <button id="btn-go-catalog" class="green" type="button">Catalogo</button>
-          <button id="btn-go-quiz" class="purple" type="button">Participar do quiz</button>
-        </div>
-        <button id="btn-logout" class="gray full" type="button" style="margin-top:8px;">Voltar ao codigo</button>
-      </div>
-
-      <div id="queue-notice" class="queue-box hidden">
-        <div id="queue-ahead-text"></div>
-        <div id="queue-list-text" class="queue-list"></div>
-        <div class="grid-2" style="margin-top:10px;">
-          <button id="btn-refresh-queue" class="amber" type="button">Atualizar fila</button>
-          <button id="btn-skip-queue" class="green" type="button">Liberar minha vez (teste)</button>
+        <h2 id="menu-welcome">Bem-vindo</h2>
+        <div id="menu-turn-info" class="msg"></div>
+        <div class="stack">
+          <button id="btn-menu-music" class="pink" type="button">Pedir musica</button>
+          <button id="btn-menu-catalog" class="green" type="button">Catalogo</button>
+          <button id="btn-menu-quiz" class="purple" type="button">Participar do quiz</button>
+          <button class="gray btn-back" type="button">Voltar</button>
         </div>
       </div>
+    </section>
 
-      <div id="section-music" class="card">
+    <!-- TELA 5: PEDIR MUSICA -->
+    <section id="screen-music" class="hidden">
+      <div class="card">
         <h2>Pedir musica</h2>
-        <div class="live-stage">
-          <span class="live-badge">No ar</span>
-          <div id="live-song-title" class="live-song">Musica tocando ao vivo</div>
-          <div id="live-song-sub" class="live-sub">Aguardando pedidos da galera...</div>
-          <div id="live-overlay" class="live-overlay hidden"></div>
+        <label for="music-search">Nome da musica ou cantor</label>
+        <div class="row">
+          <input id="music-search" type="text" placeholder="Digite musica ou cantor..." />
+          <button id="btn-search-music" class="blue w-auto" type="button">Buscar</button>
         </div>
-        <div class="row-tight">
-          <input id="music-request-input" type="text" placeholder="Digite musica ou artista..." />
-          <button id="btn-play-music" class="pink" type="button">Play</button>
+        <div id="music-result" class="msg"></div>
+        <div id="music-confirm-box" class="hidden" style="margin-bottom:10px;">
+          <button id="btn-confirm-next" class="green" type="button">Pedir para tocar em seguida</button>
+        </div>
+        <div id="user-quota" class="msg"></div>
+        <button class="gray btn-back" type="button">Voltar</button>
+      </div>
+    </section>
+
+    <!-- TELA 6: CATALOGO -->
+    <section id="screen-catalog" class="hidden">
+      <div class="card">
+        <h2>Catalogo</h2>
+        <div id="catalog-list"></div>
+        <button class="gray btn-back" type="button">Voltar</button>
+      </div>
+    </section>
+
+    <!-- TELA 6.1: CONFIRMAR COPO (PISCANDO) -->
+    <section id="screen-cup-confirm" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Confirmacao do copo</h2>
+        <p class="msg">Você tem certeza que o seu copo está no local certo? A luzinha está piscando para indicar.</p>
+        <div id="cup-blink-led" class="led-preview" style="background:#f59e0b;"></div>
+        <div id="cup-timeout-label" class="msg">Tempo restante: 60s</div>
+        <div class="stack">
+          <button id="btn-cup-yes" class="green" type="button">Sim, confirmar</button>
+          <button class="gray btn-back" type="button">Voltar</button>
         </div>
       </div>
+    </section>
 
-      <div id="warn-box" class="warn-box hidden"></div>
-      <div id="error-box" class="error-box hidden"></div>
-
-      <div id="section-catalog" class="card">
-        <h2>Catalogo de bebidas</h2>
-        <div id="products-list"></div>
+    <!-- TELA 6.2: DESAFIO DE COR DO LED -->
+    <section id="screen-color-check" class="hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Qual cor está aparecendo no LED?</h2>
+        <div id="target-led-swatch" class="led-preview" style="animation:none;"></div>
+        <div id="color-timeout-label" class="msg">Tempo restante: 60s</div>
+        <div class="stack">
+          <button class="green color-choice" data-color="Verde" type="button">Verde</button>
+          <button class="blue color-choice" data-color="Azul" type="button">Azul</button>
+          <button class="amber color-choice" data-color="Amarelo" type="button">Amarelo</button>
+          <button class="gray btn-back" type="button">Voltar</button>
+        </div>
       </div>
+    </section>
 
-      <div id="section-quiz-gate" class="card hidden">
+    <!-- TELA 7: QUIZ -->
+    <section id="screen-quiz" class="hidden">
+      <div class="card">
         <h2>Participar do quiz</h2>
-        <p style="margin:0 0 10px; color:#e2e8f0;">Deseja participar do quiz controlado agora?</p>
-        <div class="grid-2">
-          <button id="btn-quiz-yes" class="purple" type="button">Sim</button>
-          <button id="btn-quiz-no" class="gray" type="button">Agora nao</button>
+        <div id="quiz-msg" class="msg">Deseja participar?</div>
+        <div class="stack">
+          <button id="btn-quiz-sim" class="purple" type="button">Sim</button>
+          <button class="gray btn-back" type="button">Voltar</button>
         </div>
-        <div id="quiz-status-box" class="diag-out hidden"></div>
-        <div id="quiz-live-area" class="hidden" style="margin-top:12px;">
-          <h3 id="quiz-live-question" style="font-size:17px; color:#f8fafc;"></h3>
-          <div id="quiz-live-options"></div>
-          <div id="quiz-live-answer" class="badge-ok hidden"></div>
-        </div>
+        <div id="quiz-options" style="margin-top:10px;"></div>
       </div>
     </section>
 
-    <!-- TELA 3.2: CONFIRMAR COR DA LUZ E POSICAO DO COPO -->
-    <section id="screen-light-confirm" class="hidden">
-      <div class="card">
-        <h2>Confirmar Luz e Posicao do Copo</h2>
-        <p id="light-confirm-item" style="color:#fde68a; font-weight:bold;"></p>
-        <p class="hint" style="margin-top:0;">Tem certeza de que o copo esta posicionado no lugar certo? Confirme a cor da luz para liberar.</p>
-        <label for="light-color-select">Cor da luz no balcao</label>
-        <select id="light-color-select">
-          <option value="Verde">Verde (Liberado)</option>
-          <option value="Azul">Azul (Destaque)</option>
-          <option value="Amarelo">Amarelo (Atencao)</option>
-        </select>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <button id="btn-blink-light" class="amber" type="button">Piscar luzinha</button>
-          <button id="btn-confirm-pour" class="green" type="button">Confirmar e encher</button>
-        </div>
-        <button id="btn-cancel-pour" class="gray full" type="button">Cancelar</button>
-      </div>
-    </section>
-
-    <!-- TELA 3.5: CONTAGEM REGRESSIVA DO PEDIDO -->
-    <section id="screen-countdown" class="hidden">
-      <div class="card">
+    <!-- TELA 8: CONTAGEM + ENCERRAMENTO -->
+    <section id="screen-pour" class="hidden">
+      <div class="card" style="text-align:center;">
         <h2>Preparando seu pedido</h2>
-        <p id="countdown-item" style="text-align:center; color:#e2e8f0; margin:6px 0;"></p>
-        <div id="countdown-number" class="countdown-num">10</div>
-        <button id="btn-countdown-back" class="gray full" type="button">Voltar para o inicio</button>
+        <div id="pour-timer" style="font-size:48px; font-weight:bold; color:#38bdf8; margin:14px 0;">5</div>
+        <button class="gray btn-back" type="button">Voltar</button>
       </div>
     </section>
 
-    <!-- BANNER SEMPRE EMBAIXO (PROPAGANDA) -->
-    <div class="card" id="shared-banner-card">
-      <div class="carousel-top">
-        <span>Publicidade • Radio Rede Dakota</span>
-        <span id="carousel-counter">1 / 3</span>
+    <section id="screen-final" class="hidden">
+      <div class="final-card">
+        <div style="font-size:22px; font-weight:bold; color:#fde047; margin-bottom:10px;">Feliz 2027!</div>
+        <p style="font-size:16px; line-height:1.5; margin:0;">
+          <strong>Edson e Emerson</strong> desejam a você um <strong>Feliz 2027</strong> e muito obrigado por ter comparecido na festa!
+        </p>
       </div>
-      <div class="carousel-box">
-        <img id="carousel-img" alt="Banner publicitario" />
-        <div id="carousel-fallback" class="banner-fallback hidden"></div>
+      <div style="margin-top:12px;">
+        <button class="gray btn-back" type="button">Voltar</button>
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
-    const DEFAULT_SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
-    const DEFAULT_SUPABASE_KEY = "SUA_ANON_KEY_AQUI";
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const ADMIN_PASS = "9110";
+      const ESP_IP = "192.168.4.1";
 
-    const BANNERS = [
-      {
-        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg",
-        fallback: "https://github.com/edsonargolo/site-adega/blob/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg?raw=true",
-        label: "banner 1"
-      },
-      {
-        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg",
-        fallback: "https://github.com/edsonargolo/site-adega/blob/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg?raw=true",
-        label: "banner 2"
-      },
-      {
-        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg",
-        fallback: "https://github.com/edsonargolo/site-adega/blob/main/DIRET%C3%93RIOS.jpg?raw=true",
-        label: "banner 3"
-      }
-    ];
-
-    const LOCAL_CATALOG = [
-      { nome: "Suco Natural (Canal 1)", categoria: "Suco", alcool: false, canal: 1 },
-      { nome: "Refrigerante Gelado (Canal 2)", categoria: "Suco", alcool: false, canal: 2 },
-      { nome: "Cerveja Gelada (Canal 3)", categoria: "Alcoolica", alcool: true, canal: 3 },
-      { nome: "Cachaca / Dose Especial (Canal 4)", categoria: "Alcoolica", alcool: true, canal: 4 }
-    ];
-
-    const STORAGE_USERS_KEY = "adega_users_v1";
-    const STORAGE_CFG_KEY = "adega_system_cfg_v6";
-    const STORAGE_HISTORY_KEY = "adega_consumption_history_v1";
-    const STORAGE_LIVE_KEY = "adega_live_state_v1";
-    const STORAGE_QUEUE_KEY = "adega_queue_v1";
-    const STORAGE_QUIZ_WAIT_KEY = "adega_quiz_wait_v1";
-
-    let bannerIndex = 0;
-    let carouselTimer = null;
-    let countdownTimer = null;
-    let kioskIdleTimer = null;
-    let overlayTimer = null;
-    let currentUser = null;
-    let pendingOrder = null;
-
-    const $ = (id) => document.getElementById(id);
-
-    function setLightState(mode, pct) {
-      const dot = $("led-dot");
-      const fill = $("led-fill");
-      const label = $("led-label");
-      const pctEl = $("led-pct");
-      dot.classList.remove("green", "amber");
-      if (mode === "green") {
-        dot.classList.add("green");
-        fill.style.background = "#22c55e";
-        label.textContent = "Luz: Verde (Opcao)";
-      } else if (mode === "amber") {
-        dot.classList.add("amber");
-        fill.style.background = "#f59e0b";
-        label.textContent = "Luz: Amarela (Enchendo)";
-      } else {
-        fill.style.background = "#38bdf8";
-        label.textContent = "Luz: Azul (Login)";
-      }
-      fill.style.width = `${pct}%`;
-      pctEl.textContent = `${pct}%`;
-    }
-
-    function getGreeting() {
-      const h = new Date().getHours();
-      if (h >= 5 && h < 12) return "Bom dia";
-      if (h >= 12 && h < 18) return "Boa tarde";
-      return "Boa noite";
-    }
-
-    function loadUsers() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (_) {}
-      const defaults = [
+      let users = [
         { codigo: "1234", nome: "Edson", idade: 26 },
         { codigo: "1616", nome: "Convidado 16", idade: 16 }
       ];
-      saveUsers(defaults);
-      return defaults;
-    }
+      let queue = []; // { codigo, nome }
+      let currentUser = null;
+      let screenHistory = ["login"];
 
-    function saveUsers(users) { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users)); }
+      let playlist = [];
+      let currentIdx = -1;
+      let audioA = new Audio();
+      let audioB = new Audio();
+      let activeAudio = audioA;
+      let crossfadeStarted = false;
 
-    function loadQueue() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) { return []; }
-    }
-    function saveQueue(q) { localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(q)); }
+      let quizOpen = false;
+      let userQuota = {};
+      let adminRequests = [];
+      let matchedTrack = null;
+      let pendingDrink = null;
+      let targetLedColor = "Verde";
+      let torchTrack = null;
+      let pourInterval = null;
+      let stepTimeoutTimer = null;
+      let finalTimeout = null;
+      let confettiAnim = null;
 
-    function enqueueUser(user) {
-      const q = loadQueue();
-      if (!q.some((i) => i.codigo === user.codigo)) {
-        q.push({ codigo: user.codigo, nome: user.nome, entrou: new Date().toLocaleTimeString("pt-BR") });
-        saveQueue(q);
+      const CATALOG = [
+        { nome: "Suco Natural", canal: 1, alcool: false },
+        { nome: "Refrigerante", canal: 2, alcool: false },
+        { nome: "Cerveja", canal: 3, alcool: true },
+        { nome: "Cachaca", canal: 4, alcool: true }
+      ];
+
+      function isTurnOwner() {
+        return Boolean(currentUser && queue.length && queue[0].codigo === currentUser.codigo);
       }
-    }
 
-    function renderQueueNotice() {
-      const box = $("queue-notice");
-      if (!currentUser) return;
-      const q = loadQueue();
-      const idx = q.findIndex((i) => i.codigo === currentUser.codigo);
-      if (idx > 0) {
-        const ahead = q.slice(0, idx).map((i) => i.nome);
-        $("queue-ahead-text").textContent = `Ha ${idx} pessoa(s) na frente aguardando. Quem esta na frente: ${ahead.join(", ")}.`;
-        $("queue-list-text").textContent = "Fila atual: " + q.map((i, n) => `${n + 1}. ${i.nome}`).join(" | ");
-        box.classList.remove("hidden");
-      } else {
-        box.classList.add("hidden");
+      function sendEsp(path) {
+        fetch(`http://${ESP_IP}${path}`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
       }
-    }
 
-    function renderAdminQueue() {
-      const q = loadQueue();
-      const box = $("admin-queue-list");
-      box.innerHTML = q.length
-        ? q.map((i, n) => `<div class="history-line"><strong>${n + 1}. ${escapeHtml(i.nome)}</strong> (${escapeHtml(i.codigo)}) — ${escapeHtml(i.entrou)}</div>`).join("")
-        : '<div class="history-line">Fila vazia.</div>';
-    }
-
-    function loadQuizWaiting() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_QUIZ_WAIT_KEY) || "[]");
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) { return []; }
-    }
-
-    function addQuizWaiting(user) {
-      const list = loadQuizWaiting();
-      if (!list.some((u) => u.codigo === user.codigo)) {
-        list.push({ codigo: user.codigo, nome: user.nome, hora: new Date().toLocaleTimeString("pt-BR") });
-        localStorage.setItem(STORAGE_QUIZ_WAIT_KEY, JSON.stringify(list));
+      function setTurnLed(colorName) {
+        if (!isTurnOwner()) return;
+        sendEsp(`/led?cor=${encodeURIComponent(colorName.toLowerCase())}`);
       }
-    }
 
-    function renderAdminQuizWaiting() {
-      const list = loadQuizWaiting();
-      $("quiz-waiting-admin").textContent = list.length
-        ? "Aguardando quiz: " + list.map((u) => `${u.nome} (${u.codigo})`).join(", ")
-        : "Aguardando quiz: nenhum usuario esperando no momento.";
-    }
-
-    function loadSystemConfig() {
-      const defaults = {
-        adminPass: "9110",
-        radioUrl: "https://linktr.ee/rededakota",
-        igRadioUrl: "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==",
-        igPessoalUrl: "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4",
-        quizOpen: false,
-        quizQuestion: "Qual opcao voce escolhe agora?",
-        quizOptions: ["Opcao 1", "Opcao 2", "Opcao 3"],
-        nowPlaying: "Musica tocando ao vivo",
-        musicOverlaySec: 5,
-        rafflePrize: "Combo especial Adega Argolo",
-        raffleExtra: "",
-        countdownSec: 10,
-        kioskIdleSec: 0,
-        kioskMode: false,
-        espIp: "192.168.4.1",
-        espPulseSec: 3,
-        espEnabled: false,
-        sbUrl: DEFAULT_SUPABASE_URL,
-        sbKey: DEFAULT_SUPABASE_KEY,
-        sbTable: "produtos_adega",
-        sbFallback: true
-      };
-      try {
-        const raw = localStorage.getItem(STORAGE_CFG_KEY);
-        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
-      } catch (_) { return defaults; }
-    }
-
-    function saveSystemConfig(cfg) { localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg)); }
-
-    function loadLiveState() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_LIVE_KEY) || "{}") || {};
-      } catch (_) { return {}; }
-    }
-    function saveLiveState(state) { localStorage.setItem(STORAGE_LIVE_KEY, JSON.stringify(state)); }
-
-    function renderLiveStage(overrideText = "") {
-      const cfg = loadSystemConfig();
-      const live = loadLiveState();
-      $("live-song-title").textContent = live.currentSong || cfg.nowPlaying || "Musica tocando ao vivo";
-      $("live-song-sub").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Aguardando pedidos da galera...";
-      const ov = $("live-overlay");
-      const msg = overrideText || live.overlayText;
-      if (msg) { ov.textContent = msg; ov.classList.remove("hidden"); } else { ov.classList.add("hidden"); }
-    }
-
-    function triggerMusicOverlay(songText, requesterName) {
-      const cfg = loadSystemConfig();
-      const delayMs = Math.min(30, Math.max(3, Number(cfg.musicOverlaySec) || 5)) * 1000;
-      const previousSong = loadLiveState().currentSong || cfg.nowPlaying || "Musica tocando ao vivo";
-      renderLiveStage(`Pedido de ${requesterName}: "${songText}" (sobrepondo "${previousSong}")`);
-      if (overlayTimer) clearTimeout(overlayTimer);
-      overlayTimer = setTimeout(() => {
-        saveLiveState({ ...loadLiveState(), currentSong: songText, overlayText: "" });
-        renderLiveStage();
-      }, delayMs);
-    }
-
-    function applyLinksAndKiosk() {
-      const cfg = loadSystemConfig();
-      $("link-radio").href = cfg.radioUrl || "https://linktr.ee/rededakota";
-      $("link-ig-radio").href = cfg.igRadioUrl || "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==";
-      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4";
-      document.body.style.userSelect = cfg.kioskMode ? "none" : "auto";
-      resetKioskIdleTimer();
-    }
-
-    function logoutToCode() {
-      if (countdownTimer) clearInterval(countdownTimer);
-      currentUser = null;
-      pendingOrder = null;
-      $("codigo-input").value = "";
-      setLightState("blue", 40);
-      showScreen("login");
-    }
-
-    function resetKioskIdleTimer() {
-      if (kioskIdleTimer) clearTimeout(kioskIdleTimer);
-      const sec = Number(loadSystemConfig().kioskIdleSec) || 0;
-      if (sec > 0 && currentUser) kioskIdleTimer = setTimeout(logoutToCode, sec * 1000);
-    }
-
-    function loadAllHistory() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]") || []; } catch (_) { return []; }
-    }
-    function saveAllHistory(list) { localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list)); }
-
-    function addConsumptionRecord(user, itemText) {
-      const all = loadAllHistory();
-      all.unshift({ codigo: user.codigo, nome: user.nome, item: itemText, data: new Date().toLocaleString("pt-BR") });
-      saveAllHistory(all.slice(0, 300));
-    }
-
-    function renderAdminConsumption() {
-      const select = $("cfg-history-filter");
-      const users = loadUsers();
-      const selected = select.value || "ALL";
-      select.innerHTML = `<option value="ALL">Todos os usuarios</option>` + users.map((u) =>
-        `<option value="${escapeHtml(u.codigo)}">${escapeHtml(u.nome)} (${escapeHtml(u.codigo)})</option>`
-      ).join("");
-      select.value = users.some((u) => u.codigo === selected) ? selected : "ALL";
-      const all = loadAllHistory();
-      const filtered = select.value === "ALL" ? all : all.filter((h) => h.codigo === select.value);
-      $("consumption-box").innerHTML = filtered.length
-        ? filtered.map((h) => `<div class="history-line"><strong>${escapeHtml(h.nome)} (${escapeHtml(h.codigo)})</strong>: ${escapeHtml(h.item)} <span style="color:#94a3b8;">(${escapeHtml(h.data)})</span></div>`).join("")
-        : '<div class="history-line">Nenhum consumo registrado para este filtro.</div>';
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function showScreen(name) {
-      $("screen-login").classList.toggle("hidden", name !== "login");
-      $("screen-config-lock").classList.toggle("hidden", name !== "config-lock");
-      $("screen-config").classList.toggle("hidden", name !== "config");
-      $("screen-menu").classList.toggle("hidden", name !== "menu");
-      $("screen-light-confirm").classList.toggle("hidden", name !== "light-confirm");
-      $("screen-countdown").classList.toggle("hidden", name !== "countdown");
-      resetKioskIdleTimer();
-    }
-
-    function setMenuSection(sec) {
-      setLightState("green", 75);
-      $("section-music").classList.toggle("hidden", sec !== "music");
-      $("section-catalog").classList.toggle("hidden", sec !== "catalog");
-      $("section-quiz-gate").classList.toggle("hidden", sec !== "quiz");
-    }
-
-    function renderCarousel() {
-      const item = BANNERS[bannerIndex];
-      const img = $("carousel-img");
-      const fb = $("carousel-fallback");
-      $("carousel-counter").textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
-      fb.classList.add("hidden");
-      img.style.display = "block";
-      img.dataset.triedFallback = "0";
-      img.classList.add("fading");
-      img.onerror = () => {
-        if (img.dataset.triedFallback === "0" && item.fallback) {
-          img.dataset.triedFallback = "1";
-          img.src = item.fallback;
-          return;
-        }
-        img.style.display = "none";
-        fb.textContent = `Nao foi possivel carregar o ${item.label} no GitHub.`;
-        fb.classList.remove("hidden");
-      };
-      img.onload = () => requestAnimationFrame(() => img.classList.remove("fading"));
-      img.src = item.raw;
-    }
-
-    function startCarouselAuto() {
-      if (carouselTimer) clearInterval(carouselTimer);
-      carouselTimer = setInterval(() => { bannerIndex = (bannerIndex + 1) % BANNERS.length; renderCarousel(); }, 5000);
-    }
-
-    function renderUsersList() {
-      const users = loadUsers();
-      const wrap = $("users-list");
-      wrap.innerHTML = users.map((u) => `
-        <div class="user-row">
-          <div><strong>${escapeHtml(u.codigo)}</strong> - ${escapeHtml(u.nome)} (${Number(u.idade)} anos)</div>
-          <button class="red" type="button" data-del="${escapeHtml(u.codigo)}">Excluir</button>
-        </div>
-      `).join("");
-      wrap.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          saveUsers(loadUsers().filter((u) => u.codigo !== btn.getAttribute("data-del")));
-          renderUsersList();
-          renderAdminConsumption();
+      function showScreen(name, push = true) {
+        ["login", "admin-lock", "admin", "waiting", "menu", "music", "catalog", "cup-confirm", "color-check", "quiz", "pour", "final"].forEach((s) => {
+          $("screen-" + s).classList.toggle("hidden", s !== name);
         });
-      });
-    }
-
-    function normalizeEspBase(ip) {
-      return String(ip || "192.168.4.1").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-    }
-
-    async function callEspEndpoint(path) {
-      const base = normalizeEspBase(loadSystemConfig().espIp);
-      const url = `http://${base}${path}`;
-      const diag = $("esp-diag");
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        diag.textContent = `OK (${res.status}) em ${url}:\n${await res.text()}`;
-      } catch (_) {
-        try {
-          await fetch(url, { mode: "no-cors", cache: "no-store" });
-          diag.textContent = `Enviado (no-cors) para ${url}.`;
-        } catch (err) { diag.textContent = `Falha ao alcancar ${url}: ${err.message}`; }
+        if (push && screenHistory[screenHistory.length - 1] !== name) screenHistory.push(name);
       }
-    }
 
-    async function triggerRelay(canal) {
-      const cfg = loadSystemConfig();
-      if (!cfg.espEnabled) return;
-      const ch = Math.min(4, Math.max(1, Number(canal) || 1));
-      const base = normalizeEspBase(cfg.espIp);
-      const pulseMs = Math.min(30, Math.max(1, Number(cfg.espPulseSec) || 3)) * 1000;
-      try {
-        await fetch(`http://${base}/rele?canal=${ch}&estado=1`, { mode: "no-cors", cache: "no-store" });
-        setTimeout(() => { fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors", cache: "no-store" }).catch(() => {}); }, pulseMs);
-      } catch (_) {}
-    }
-
-    async function fetchProducts() {
-      const cfg = loadSystemConfig();
-      const urlOk = cfg.sbUrl && !cfg.sbUrl.includes("SEU-PROJETO") && cfg.sbKey && !cfg.sbKey.includes("SUA_ANON_KEY");
-      if (!urlOk) {
-        if (cfg.sbFallback) return { items: LOCAL_CATALOG, warning: "Supabase nao configurado: exibindo catalogo local." };
-        throw new Error("Configure Supabase URL e anon key em Configuracao.");
+      function clearStepTimer() {
+        if (stepTimeoutTimer) { clearInterval(stepTimeoutTimer); stepTimeoutTimer = null; }
       }
-      const candidates = Array.from(new Set([(cfg.sbTable || "produtos_adega").trim(), "produtos_adega", "Produtos_Adega"].filter(Boolean)));
-      let lastErr = "";
-      for (const table of candidates) {
+
+      function passTurnAndReset() {
+        clearStepTimer();
+        if (queue.length) queue.shift();
+        currentUser = null;
+        pendingDrink = null;
+        screenHistory = ["login"];
+        showScreen("login", false);
+      }
+
+      function goBack() {
+        clearStepTimer();
+        if (pourInterval) clearInterval(pourInterval);
+        if (finalTimeout) clearTimeout(finalTimeout);
+        stopConfetti();
+        if (screenHistory.length > 1) {
+          screenHistory.pop();
+          showScreen(screenHistory[screenHistory.length - 1], false);
+        } else {
+          showScreen("login", false);
+        }
+      }
+      document.querySelectorAll(".btn-back").forEach((b) => b.addEventListener("click", goBack));
+
+      // Lanterna branca em todas as telas
+      async function toggleTorch() {
+        const flash = $("torch-flash");
         try {
-          const res = await fetch(`${cfg.sbUrl.replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(table)}?select=*`, {
-            headers: { apikey: cfg.sbKey, Authorization: `Bearer ${cfg.sbKey}` }
+          if (!torchTrack && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            const track = stream.getVideoTracks()[0];
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (caps.torch) {
+              torchTrack = track;
+              await track.applyConstraints({ advanced: [{ torch: true }] });
+              return;
+            }
+            track.stop();
+          }
+          if (torchTrack) { torchTrack.stop(); torchTrack = null; return; }
+        } catch (_) {}
+        flash.classList.add("active");
+        setTimeout(() => flash.classList.remove("active"), 1800);
+      }
+      $("btn-global-torch").addEventListener("click", toggleTorch);
+
+      // Embaralhamento anti-repeticao (mesma musica ou mesmo cantor longe)
+      function parseFileName(fileName) {
+        const clean = fileName.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+        const parts = clean.split(" - ");
+        return parts.length >= 2
+          ? { artist: parts[0].trim(), title: parts.slice(1).join(" - ").trim() }
+          : { artist: clean, title: clean };
+      }
+
+      function shuffleAntiRepeat(list) {
+        const pool = list.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        const result = [];
+        while (pool.length) {
+          const last = result[result.length - 1];
+          let idx = pool.findIndex((item) => {
+            if (!last) return true;
+            return item.artist.toLowerCase() !== last.artist.toLowerCase() &&
+                   item.title.toLowerCase() !== last.title.toLowerCase();
           });
-          const raw = await res.text();
-          if (res.ok) return { items: JSON.parse(raw), warning: "" };
-          lastErr = `Supabase ${res.status}: ${raw}`;
-          if (!raw.includes("PGRST205")) break;
-        } catch (err) { lastErr = `Falha de rede: ${err.message}`; break; }
+          if (idx === -1) idx = 0;
+          result.push(pool.splice(idx, 1)[0]);
+        }
+        return result;
       }
-      if (cfg.sbFallback) return { items: LOCAL_CATALOG, warning: `${lastErr} | Exibindo catalogo local.` };
-      throw new Error(lastErr);
-    }
 
-    function isAlcoholic(product) {
-      if (typeof product.alcool === "boolean") return product.alcool;
-      const cat = String(product.categoria || product.tipo || "").toLowerCase();
-      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado") || cat.includes("cachaca");
-    }
+      function updateBar() {
+        const track = playlist[currentIdx];
+        $("bar-track").textContent = track ? `${track.title} — ${track.artist}` : "Nenhuma musica carregada";
+      }
 
-    async function startCountdown(name, canal, lightColor) {
-      const cfg = loadSystemConfig();
-      let remaining = Math.min(60, Math.max(3, Number(cfg.countdownSec) || 10));
-      setLightState("amber", 100);
-      addConsumptionRecord(currentUser, `${name} (canal ${canal}, luz ${lightColor})`);
-      await triggerRelay(canal);
-      $("countdown-item").textContent = `${currentUser.nome}: ${name} (Canal ${canal} • Luz ${lightColor})`;
-      $("countdown-number").textContent = String(remaining);
-      showScreen("countdown");
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(countdownTimer);
-          saveQueue(loadQueue().filter((i) => i.codigo !== currentUser.codigo));
-          setMenuSection("music");
-          showScreen("menu");
+      function playIndex(idx, crossfade = false) {
+        if (!playlist.length) return;
+        currentIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
+        const track = playlist[currentIdx];
+        crossfadeStarted = false;
+        const incoming = crossfade ? (activeAudio === audioA ? audioB : audioA) : activeAudio;
+        const outgoing = crossfade ? activeAudio : null;
+        incoming.src = track.url;
+        incoming.volume = crossfade ? 0.05 : 1;
+        incoming.play().catch(() => {});
+        if (outgoing) {
+          let step = 0;
+          const fade = setInterval(() => {
+            step++;
+            outgoing.volume = Math.max(0, 1 - step / 25);
+            incoming.volume = Math.min(1, step / 25);
+            if (step >= 25) { clearInterval(fade); outgoing.pause(); outgoing.currentTime = 0; }
+          }, 200);
+        }
+        activeAudio = incoming;
+        updateBar();
+        renderAdminLists();
+      }
+
+      function monitorCrossfade(audioEl) {
+        audioEl.addEventListener("timeupdate", () => {
+          if (audioEl !== activeAudio || crossfadeStarted) return;
+          if (!audioEl.duration || !isFinite(audioEl.duration)) return;
+          const rem = audioEl.duration - audioEl.currentTime;
+          if (rem <= 5 && rem > 0.2 && playlist.length > 1) {
+            crossfadeStarted = true;
+            playIndex(currentIdx + 1, true);
+          }
+        });
+      }
+      monitorCrossfade(audioA);
+      monitorCrossfade(audioB);
+
+      $("file-picker").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        const raw = files.map((f, i) => {
+          const meta = parseFileName(f.name);
+          return { id: i + "_" + f.name, title: meta.title, artist: meta.artist, url: URL.createObjectURL(f) };
+        });
+        playlist = shuffleAntiRepeat(raw);
+        currentIdx = playlist.length ? 0 : -1;
+        updateBar();
+        renderAdminLists();
+      });
+
+      $("btn-play-playlist").addEventListener("click", () => {
+        if (!playlist.length) { alert("Selecione as musicas primeiro."); return; }
+        playIndex(currentIdx >= 0 ? currentIdx : 0, false);
+      });
+
+      function renderAdminLists() {
+        $("admin-playlist").innerHTML = playlist.length
+          ? playlist.map((t, i) => `<div class="list-item"><span>${i === currentIdx ? "▶ " : ""}${i + 1}. ${t.title} — ${t.artist}</span></div>`).join("")
+          : '<div class="list-item">Nenhuma musica na sessao.</div>';
+        $("admin-queue").innerHTML = queue.length
+          ? queue.map((q, i) => `<div class="list-item"><span>${i + 1}. ${q.nome} (${q.codigo})</span></div>`).join("")
+          : '<div class="list-item">Fila vazia.</div>';
+        $("admin-requests").innerHTML = adminRequests.length
+          ? adminRequests.map((r) => `<div class="list-item"><span>${r.user}: ${r.title}</span></div>`).join("")
+          : '<div class="list-item">Nenhum pedido pendente.</div>';
+      }
+
+      // Sala de espera
+      function renderWaitingScreen() {
+        const pos = queue.findIndex((q) => q.codigo === currentUser.codigo);
+        const ahead = pos > 0 ? queue.slice(0, pos).map((q) => q.nome).join(", ") : "";
+        $("waiting-ahead").textContent = pos > 0
+          ? `Ha ${pos} pessoa(s) na frente aguardando: ${ahead}.`
+          : "Sua vez chegou!";
+        $("waiting-list").innerHTML = queue.map((q, i) => `<div class="list-item"><span>${i + 1}. ${q.nome}</span></div>`).join("");
+      }
+
+      function openMenuForUser() {
+        const pos = queue.findIndex((q) => q.codigo === currentUser.codigo);
+        if (pos > 0) {
+          renderWaitingScreen();
+          showScreen("waiting");
           return;
         }
-        $("countdown-number").textContent = String(remaining);
-      }, 1000);
-    }
-
-    function renderProducts(products) {
-      const wrap = $("products-list");
-      const allowed = products.filter((p) => Number(currentUser.idade) >= 18 || !isAlcoholic(p));
-      if (!allowed.length) { wrap.innerHTML = "<p>Nenhum produto liberado para este perfil.</p>"; return; }
-      wrap.innerHTML = allowed.map((p, idx) => {
-        const name = p.nome || p.produto || `Item ${idx + 1}`;
-        const cat = p.categoria || (isAlcoholic(p) ? "Alcoolica" : "Suco");
-        const canal = p.canal || p.rele || (idx % 4) + 1;
-        const alc = isAlcoholic(p) ? "1" : "0";
-        return `<div class="product-item"><div><div><strong>${escapeHtml(name)}</strong></div><div class="product-meta">${escapeHtml(cat)} • Canal ${escapeHtml(canal)}</div></div><button class="green" type="button" data-name="${escapeHtml(name)}" data-canal="${escapeHtml(canal)}" data-alc="${alc}">Pedir</button></div>`;
-      }).join("");
-      wrap.querySelectorAll("button[data-name]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          setLightState("green", 80);
-          const name = btn.getAttribute("data-name");
-          const canal = btn.getAttribute("data-canal");
-          const alc = btn.getAttribute("data-alc") === "1";
-          pendingOrder = { name, canal, alc };
-          if (alc) { $("light-confirm-item").textContent = `${name} (Canal ${canal})`; showScreen("light-confirm"); }
-          else { await startCountdown(name, canal, "Verde"); }
-        });
-      });
-    }
-
-    async function handleLogin() {
-      const code = $("codigo-input").value.trim();
-      const found = loadUsers().find((u) => u.codigo === code);
-      if (!found) { alert("Codigo nao encontrado. Cadastre na Configuracao."); return; }
-      currentUser = found;
-      enqueueUser(found);
-      setLightState("blue", 45);
-      $("warn-box").classList.add("hidden");
-      $("error-box").classList.add("hidden");
-      $("products-list").innerHTML = "Carregando bebidas...";
-      $("welcome-title").textContent = `${getGreeting()}, ${found.nome}! Bem-vindo.`;
-      $("welcome-question").textContent = "O que voce deseja?";
-      $("age-status").textContent = Number(found.idade) >= 18
-        ? `${found.idade} anos - Bebidas com alcool e suco liberados.`
-        : `${found.idade} anos - Apenas sucos liberados.`;
-      $("quiz-status-box").classList.add("hidden");
-      $("quiz-live-area").classList.add("hidden");
-      renderQueueNotice();
-      renderLiveStage();
-      setMenuSection("music");
-      showScreen("menu");
-      try {
-        const result = await fetchProducts();
-        if (result.warning) { $("warn-box").textContent = result.warning; $("warn-box").classList.remove("hidden"); }
-        renderProducts(result.items);
-      } catch (err) { $("error-box").textContent = err.message; $("error-box").classList.remove("hidden"); $("products-list").innerHTML = ""; }
-    }
-
-    function syncConfigForm() {
-      const cfg = loadSystemConfig();
-      const live = loadLiveState();
-      $("cfg-admin-pass").value = cfg.adminPass || "9110";
-      $("cfg-radio-url").value = cfg.radioUrl || "";
-      $("cfg-ig-radio-url").value = cfg.igRadioUrl || "";
-      $("cfg-ig-pessoal-url").value = cfg.igPessoalUrl || "";
-      $("cfg-quiz-open").checked = Boolean(cfg.quizOpen);
-      $("cfg-quiz-question").value = cfg.quizQuestion || "";
-      $("cfg-quiz-opt1").value = (cfg.quizOptions && cfg.quizOptions[0]) || "";
-      $("cfg-quiz-opt2").value = (cfg.quizOptions && cfg.quizOptions[1]) || "";
-      $("cfg-quiz-opt3").value = (cfg.quizOptions && cfg.quizOptions[2]) || "";
-      $("cfg-now-playing").value = cfg.nowPlaying || live.currentSong || "";
-      $("cfg-music-overlay-sec").value = cfg.musicOverlaySec || 5;
-      $("cfg-raffle-prize").value = cfg.rafflePrize || "";
-      $("cfg-raffle-extra").value = cfg.raffleExtra || "";
-      $("raffle-result").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Sorteio: nenhum ganhador ainda.";
-      $("cfg-countdown-sec").value = cfg.countdownSec || 10;
-      $("cfg-kiosk-idle-sec").value = cfg.kioskIdleSec || 0;
-      $("cfg-kiosk-mode").checked = Boolean(cfg.kioskMode);
-      $("esp-ip").value = cfg.espIp;
-      $("esp-pulse").value = cfg.espPulseSec;
-      $("esp-enabled").checked = Boolean(cfg.espEnabled);
-      $("sb-url").value = cfg.sbUrl;
-      $("sb-key").value = cfg.sbKey;
-      $("sb-table").value = cfg.sbTable;
-      $("sb-fallback").checked = Boolean(cfg.sbFallback);
-      renderUsersList();
-      renderAdminQueue();
-      renderAdminQuizWaiting();
-      renderAdminConsumption();
-    }
-
-    function collectConfigForm() {
-      const prev = loadSystemConfig();
-      const next = {
-        ...prev,
-        adminPass: ($("cfg-admin-pass").value || "").trim() || "9110",
-        radioUrl: ($("cfg-radio-url").value || "").trim(),
-        igRadioUrl: ($("cfg-ig-radio-url").value || "").trim(),
-        igPessoalUrl: ($("cfg-ig-pessoal-url").value || "").trim(),
-        quizOpen: $("cfg-quiz-open").checked,
-        quizQuestion: ($("cfg-quiz-question").value || "").trim() || "Qual opcao voce escolhe agora?",
-        quizOptions: [
-          ($("cfg-quiz-opt1").value || "").trim() || "Opcao 1",
-          ($("cfg-quiz-opt2").value || "").trim() || "Opcao 2",
-          ($("cfg-quiz-opt3").value || "").trim() || "Opcao 3"
-        ],
-        nowPlaying: ($("cfg-now-playing").value || "").trim() || "Musica tocando ao vivo",
-        musicOverlaySec: Math.min(30, Math.max(3, Number($("cfg-music-overlay-sec").value) || 5)),
-        rafflePrize: ($("cfg-raffle-prize").value || "").trim(),
-        raffleExtra: ($("cfg-raffle-extra").value || "").trim(),
-        countdownSec: Math.min(60, Math.max(3, Number($("cfg-countdown-sec").value) || 10)),
-        kioskIdleSec: Math.max(0, Number($("cfg-kiosk-idle-sec").value) || 0),
-        kioskMode: $("cfg-kiosk-mode").checked,
-        espIp: normalizeEspBase($("esp-ip").value) || "192.168.4.1",
-        espPulseSec: Math.min(30, Math.max(1, Number($("esp-pulse").value) || 3)),
-        espEnabled: $("esp-enabled").checked,
-        sbUrl: ($("sb-url").value || "").trim(),
-        sbKey: ($("sb-key").value || "").trim(),
-        sbTable: ($("sb-table").value || "produtos_adega").trim(),
-        sbFallback: $("sb-fallback").checked
-      };
-      saveSystemConfig(next);
-      applyLinksAndKiosk();
-      return next;
-    }
-
-    // Eventos
-    $("btn-entrar").addEventListener("click", handleLogin);
-    $("codigo-input").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
-    $("btn-go-music").addEventListener("click", () => setMenuSection("music"));
-    $("btn-go-catalog").addEventListener("click", () => setMenuSection("catalog"));
-    $("btn-go-quiz").addEventListener("click", () => setMenuSection("quiz"));
-
-    $("btn-quiz-yes").addEventListener("click", () => {
-      const cfg = loadSystemConfig();
-      const statusBox = $("quiz-status-box");
-      const area = $("quiz-live-area");
-      if (!cfg.quizOpen) {
-        if (currentUser) addQuizWaiting(currentUser);
-        statusBox.textContent = "Aguardando confirmacao do administrador para liberar o quiz...";
-        statusBox.classList.remove("hidden");
-        area.classList.add("hidden");
-        return;
+        setTurnLed("azul");
+        $("menu-welcome").textContent = `${currentUser.nome}, bem-vindo!`;
+        $("menu-turn-info").textContent = isTurnOwner() ? "Voce e o usuario da vez (LED azul no login)." : "Aguardando vez.";
+        showScreen("menu");
       }
-      statusBox.classList.add("hidden");
-      area.classList.remove("hidden");
-      $("quiz-live-question").textContent = cfg.quizQuestion;
-      $("quiz-live-answer").classList.add("hidden");
-      $("quiz-live-options").innerHTML = (cfg.quizOptions || []).map((opt) =>
-        `<button class="quiz-option" type="button" data-qpick="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`
-      ).join("");
-      $("quiz-live-options").querySelectorAll("[data-qpick]").forEach((btn) => {
+
+      function doLogin() {
+        const code = ($("login-code").value || "").trim();
+        const found = users.find((u) => u.codigo === code);
+        if (!found) { $("login-msg").textContent = "Codigo invalido. Teste 1234 ou 1616."; return; }
+        $("login-msg").textContent = "";
+        currentUser = found;
+        if (!queue.some((q) => q.codigo === found.codigo)) queue.push({ codigo: found.codigo, nome: found.nome });
+        if (!userQuota[found.codigo]) userQuota[found.codigo] = { count: 0, requestedIds: new Set() };
+        openMenuForUser();
+      }
+      $("btn-login").addEventListener("click", doLogin);
+      $("login-code").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+
+      $("btn-refresh-waiting").addEventListener("click", openMenuForUser);
+      $("btn-next-queue").addEventListener("click", () => { queue.shift(); renderAdminLists(); });
+
+      // Admin lock
+      $("btn-open-admin-lock").addEventListener("click", () => { $("admin-pass").value = ""; showScreen("admin-lock"); });
+      $("btn-admin-enter").addEventListener("click", () => {
+        if ($("admin-pass").value === ADMIN_PASS) { renderAdminLists(); showScreen("admin"); }
+        else alert("Senha incorreta.");
+      });
+      $("btn-toggle-quiz").addEventListener("click", () => {
+        quizOpen = !quizOpen;
+        $("btn-toggle-quiz").textContent = quizOpen ? "Quiz: Liberado" : "Quiz: Bloqueado";
+      });
+      $("btn-approve-requests").addEventListener("click", () => {
+        adminRequests = [];
+        Object.keys(userQuota).forEach((k) => { userQuota[k].count = 0; });
+        renderAdminLists();
+      });
+      $("btn-save-user").addEventListener("click", () => {
+        const codigo = ($("new-user-code").value || "").trim();
+        const nome = ($("new-user-name").value || "").trim();
+        const idade = Number($("new-user-age").value);
+        if (!/^\d{4}$/.test(codigo) || !nome || !idade) { alert("Preencha codigo, nome e idade."); return; }
+        users = [...users.filter((u) => u.codigo !== codigo), { codigo, nome, idade }];
+        $("new-user-code").value = ""; $("new-user-name").value = ""; $("new-user-age").value = "";
+        alert("Usuario salvo.");
+      });
+
+      // Menu
+      $("btn-menu-music").addEventListener("click", () => {
+        setTurnLed("verde");
+        matchedTrack = null;
+        $("music-search").value = "";
+        $("music-result").textContent = "";
+        $("music-confirm-box").classList.add("hidden");
+        const q = userQuota[currentUser.codigo] || { count: 0 };
+        $("user-quota").textContent = `Pedidos usados: ${q.count} / 3`;
+        showScreen("music");
+      });
+
+      $("btn-search-music").addEventListener("click", () => {
+        const term = ($("music-search").value || "").trim().toLowerCase();
+        if (!term) return;
+        const found = playlist.find((t) => t.title.toLowerCase().includes(term) || t.artist.toLowerCase().includes(term));
+        if (!found) { matchedTrack = null; $("music-confirm-box").classList.add("hidden"); $("music-result").textContent = "Nao encontrado na lista."; return; }
+        matchedTrack = found;
+        $("music-result").textContent = `Encontrado: ${found.title} — ${found.artist}`;
+        $("music-confirm-box").classList.remove("hidden");
+      });
+
+      $("btn-confirm-next").addEventListener("click", () => {
+        if (!matchedTrack || !currentUser) return;
+        const q = userQuota[currentUser.codigo];
+        if (q.count >= 3) { $("music-result").textContent = "Limite de 3 pedidos atingido."; return; }
+        if (q.requestedIds.has(matchedTrack.id)) { $("music-result").textContent = "Voce ja pediu esta musica."; return; }
+        q.count += 1;
+        q.requestedIds.add(matchedTrack.id);
+        adminRequests.push({ user: currentUser.nome, title: matchedTrack.title });
+        const oldIdx = playlist.findIndex((t) => t.id === matchedTrack.id);
+        if (oldIdx !== -1 && oldIdx !== currentIdx + 1) {
+          const [item] = playlist.splice(oldIdx, 1);
+          playlist.splice(Math.min(playlist.length, currentIdx + 1), 0, item);
+          if (oldIdx < currentIdx) currentIdx -= 1;
+        }
+        $("music-confirm-box").classList.add("hidden");
+        $("music-result").textContent = `"${matchedTrack.title}" entrou como proxima!`;
+        $("user-quota").textContent = `Pedidos usados: ${q.count} / 3`;
+        renderAdminLists();
+      });
+
+      // Catalogo + fluxo da cachaca (confirmacao copo + cor aleatoria + timeout 60s)
+      function startStepTimeout(labelId, onExpire) {
+        clearStepTimer();
+        let sec = 60;
+        $(labelId).textContent = `Tempo restante: ${sec}s`;
+        stepTimeoutTimer = setInterval(() => {
+          sec -= 1;
+          $(labelId).textContent = `Tempo restante: ${sec}s`;
+          if (sec <= 0) { clearStepTimer(); onExpire(); }
+        }, 1000);
+      }
+
+      $("btn-menu-catalog").addEventListener("click", () => {
+        setTurnLed("verde");
+        const isAdult = Number(currentUser.idade) >= 18;
+        const items = CATALOG.filter((c) => isAdult || !c.alcool);
+        $("catalog-list").innerHTML = items.map((c) => `
+          <div class="list-item">
+            <span>${c.nome} (Canal ${c.canal})</span>
+            <button class="green w-auto" type="button" data-nome="${c.nome}" data-canal="${c.canal}" data-alc="${c.alcool ? 1 : 0}">Pedir</button>
+          </div>
+        `).join("");
+        $("catalog-list").querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pendingDrink = { nome: btn.getAttribute("data-nome"), canal: Number(btn.getAttribute("data-canal")), alc: btn.getAttribute("data-alc") === "1" };
+            if (pendingDrink.alc) {
+              setTurnLed("amarelo");
+              showScreen("cup-confirm");
+              startStepTimeout("cup-timeout-label", passTurnAndReset);
+            } else {
+              startPour(pendingDrink);
+            }
+          });
+        });
+        showScreen("catalog");
+      });
+
+      $("btn-cup-yes").addEventListener("click", () => {
+        clearStepTimer();
+        const colors = [
+          { name: "Verde", hex: "#22c55e" },
+          { name: "Azul", hex: "#3b82f6" },
+          { name: "Amarelo", hex: "#eab308" }
+        ];
+        const pick = colors[Math.floor(Math.random() * colors.length)];
+        targetLedColor = pick.name;
+        $("target-led-swatch").style.background = pick.hex;
+        setTurnLed(pick.name);
+        showScreen("color-check");
+        startStepTimeout("color-timeout-label", passTurnAndReset);
+      });
+
+      document.querySelectorAll(".color-choice").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const picked = btn.getAttribute("data-qpick");
-          if (currentUser) addConsumptionRecord(currentUser, `Quiz: ${picked}`);
-          $("quiz-live-answer").textContent = `Resposta registrada: ${picked}`;
-          $("quiz-live-answer").classList.remove("hidden");
+          if (btn.getAttribute("data-color") !== targetLedColor) {
+            alert("Cor incorreta! Selecione a cor que esta aparecendo no LED.");
+            return;
+          }
+          clearStepTimer();
+          startPour(pendingDrink);
         });
       });
-    });
-    $("btn-quiz-no").addEventListener("click", () => setMenuSection("music"));
 
-    $("btn-refresh-queue").addEventListener("click", renderQueueNotice);
-    $("btn-skip-queue").addEventListener("click", () => {
-      if (!currentUser) return;
-      const q = loadQueue().filter((i) => i.codigo !== currentUser.codigo);
-      q.unshift({ codigo: currentUser.codigo, nome: currentUser.nome, entrou: new Date().toLocaleTimeString("pt-BR") });
-      saveQueue(q);
-      renderQueueNotice();
-    });
-    $("btn-advance-queue").addEventListener("click", () => { const q = loadQueue(); q.shift(); saveQueue(q); renderAdminQueue(); });
-    $("btn-clear-queue").addEventListener("click", () => { saveQueue([]); renderAdminQueue(); });
+      function startPour(drink) {
+        if (isTurnOwner()) sendEsp(`/rele?canal=${drink.canal}&estado=1`);
+        let rem = 5;
+        $("pour-timer").textContent = String(rem);
+        showScreen("pour");
+        if (pourInterval) clearInterval(pourInterval);
+        pourInterval = setInterval(() => {
+          rem -= 1;
+          if (rem <= 0) { clearInterval(pourInterval); showFinalCard(); return; }
+          $("pour-timer").textContent = String(rem);
+        }, 1000);
+      }
 
-    $("btn-blink-light").addEventListener("click", () => { setLightState("amber", 100); callEspEndpoint("/teste-led"); setTimeout(() => setLightState("green", 75), 1200); });
-    $("btn-confirm-pour").addEventListener("click", async () => {
-      if (!pendingOrder) return;
-      const { name, canal } = pendingOrder;
-      pendingOrder = null;
-      await startCountdown(name, canal, $("light-color-select").value);
-    });
-    $("btn-cancel-pour").addEventListener("click", () => { pendingOrder = null; setLightState("green", 70); showScreen("menu"); });
+      // Confetes + cartao final
+      function startConfetti() {
+        const canvas = $("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        canvas.classList.remove("hidden");
+        const colors = ["#fde047", "#38bdf8", "#f472b6", "#4ade80", "#fb923c"];
+        const pieces = Array.from({ length: 80 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * -canvas.height,
+          r: 4 + Math.random() * 5, vy: 2 + Math.random() * 3,
+          c: colors[Math.floor(Math.random() * colors.length)]
+        }));
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pieces.forEach((p) => { p.y += p.vy; if (p.y > canvas.height) p.y = -10; ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, p.r, p.r * 0.7); });
+          confettiAnim = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+      function stopConfetti() { if (confettiAnim) cancelAnimationFrame(confettiAnim); $("confetti-canvas").classList.add("hidden"); }
 
-    $("btn-play-music").addEventListener("click", () => {
-      setLightState("green", 80);
-      const song = $("music-request-input").value.trim();
-      if (!song) { alert("Digite o nome da musica ou artista."); return; }
-      const requester = currentUser ? currentUser.nome : "Convidado";
-      if (currentUser) addConsumptionRecord(currentUser, `Musica (Play): ${song}`);
-      $("music-request-input").value = "";
-      triggerMusicOverlay(song, requester);
-    });
+      function showFinalCard() {
+        showScreen("final");
+        startConfetti();
+        if (finalTimeout) clearTimeout(finalTimeout);
+        finalTimeout = setTimeout(() => { stopConfetti(); passTurnAndReset(); }, 6000);
+      }
 
-    $("btn-announce-song").addEventListener("click", () => {
-      const cfg = collectConfigForm();
-      saveLiveState({ ...loadLiveState(), currentSong: cfg.nowPlaying, overlayText: `No ar agora: ${cfg.nowPlaying}` });
-      renderLiveStage();
-      alert(`Musica anunciada: ${cfg.nowPlaying}`);
-    });
-
-    $("btn-run-raffle").addEventListener("click", () => {
-      const cfg = collectConfigForm();
-      const names = loadUsers().map((u) => u.nome);
-      const extras = (cfg.raffleExtra || "").split(",").map((s) => s.trim()).filter(Boolean);
-      const pool = Array.from(new Set([...names, ...extras]));
-      if (!pool.length) { alert("Sem participantes cadastrados para o sorteio."); return; }
-      const winner = pool[Math.floor(Math.random() * pool.length)];
-      const text = `${winner} — ${cfg.rafflePrize || "Premio Adega Argolo"}`;
-      saveLiveState({ ...loadLiveState(), winnerText: text, overlayText: `SORTEIO! Ganhador: ${text}` });
-      $("raffle-result").textContent = `Sorteio: ${text}`;
-      renderLiveStage();
-    });
-
-    $("btn-announce-raffle").addEventListener("click", () => {
-      const live = loadLiveState();
-      if (!live.winnerText) { alert("Faca um sorteio primeiro."); return; }
-      saveLiveState({ ...live, overlayText: `ANUNCIO DE SORTEIO: ${live.winnerText}` });
-      renderLiveStage();
-      alert(`Sorteio anunciado: ${live.winnerText}`);
-    });
-
-    $("btn-open-config").addEventListener("click", () => { $("admin-pass-input").value = ""; showScreen("config-lock"); });
-    $("btn-cancel-lock").addEventListener("click", () => showScreen("login"));
-    $("btn-unlock-config").addEventListener("click", () => {
-      if ($("admin-pass-input").value === (loadSystemConfig().adminPass || "9110")) { syncConfigForm(); showScreen("config"); }
-      else { alert("Senha incorreta!"); }
-    });
-    $("admin-pass-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-unlock-config").click(); });
-
-    $("btn-save-user").addEventListener("click", () => {
-      const codigo = $("cfg-codigo").value.trim();
-      const nome = $("cfg-nome").value.trim();
-      const idade = Number($("cfg-idade").value);
-      if (!/^\d{4}$/.test(codigo) || !nome || !idade) { alert("Preencha codigo de 4 digitos, nome e idade."); return; }
-      saveUsers([...loadUsers().filter((u) => u.codigo !== codigo), { codigo, nome, idade }]);
-      $("cfg-codigo").value = ""; $("cfg-nome").value = ""; $("cfg-idade").value = "";
-      renderUsersList(); renderAdminConsumption();
-    });
-
-    $("cfg-history-filter").addEventListener("change", renderAdminConsumption);
-    $("btn-clear-history").addEventListener("click", () => { if (confirm("Deseja apagar todo o historico?")) { saveAllHistory([]); renderAdminConsumption(); } });
-    $("btn-esp-status").addEventListener("click", () => { collectConfigForm(); callEspEndpoint("/status"); });
-    $("btn-esp-led").addEventListener("click", () => { collectConfigForm(); callEspEndpoint("/teste-led"); });
-    document.querySelectorAll("[data-test-rele]").forEach((btn) => btn.addEventListener("click", () => { collectConfigForm(); callEspEndpoint(`/rele?canal=${btn.getAttribute("data-test-rele")}&estado=1`); }));
-    $("btn-save-sb").addEventListener("click", () => { collectConfigForm(); alert("Configuracoes salvas neste navegador."); });
-    $("btn-back-login").addEventListener("click", () => { collectConfigForm(); showScreen("login"); });
-    $("btn-countdown-back").addEventListener("click", () => { if (countdownTimer) clearInterval(countdownTimer); setLightState("green", 70); showScreen("menu"); });
-    $("btn-logout").addEventListener("click", logoutToCode);
-
-    ["click", "touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, resetKioskIdleTimer, { passive: true }));
-
-    loadUsers();
-    applyLinksAndKiosk();
-    setLightState("blue", 40);
-    renderLiveStage();
-    renderCarousel();
-    startCarouselAuto();
+      // Quiz
+      $("btn-menu-quiz").addEventListener("click", () => {
+        setTurnLed("verde");
+        $("quiz-msg").textContent = "Deseja participar?";
+        $("quiz-options").innerHTML = "";
+        showScreen("quiz");
+      });
+      $("btn-quiz-sim").addEventListener("click", () => {
+        if (!quizOpen) { $("quiz-msg").textContent = "Aguardando confirmacao do administrador..."; return; }
+        $("quiz-msg").textContent = "Quiz liberado! Escolha uma opcao:";
+        $("quiz-options").innerHTML = ["Opcao A", "Opcao B", "Opcao C"].map((o) =>
+          `<button class="blue" style="margin-bottom:6px;" type="button">${o}</button>`
+        ).join("");
+      });
+    })();
   </script>
 </body>
 </html>
