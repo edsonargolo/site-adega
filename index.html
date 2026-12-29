@@ -753,4 +753,453 @@
       const cfg = loadSystemConfig();
       $("link-radio").href = cfg.radioUrl || "https://linktr.ee/rededakota";
       $("link-ig-radio").href = cfg.igRadioUrl || "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==";
-      $("link-ig-pessoal").href = cfg.igPessoalUrl || "
+      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4";
+      document.body.style.userSelect = cfg.kioskMode ? "none" : "auto";
+      resetKioskIdleTimer();
+    }
+
+    function logoutToCode() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      currentUser = null;
+      pendingOrder = null;
+      $("codigo-input").value = "";
+      setLightState("blue", 40);
+      showScreen("login");
+    }
+
+    function resetKioskIdleTimer() {
+      if (kioskIdleTimer) clearTimeout(kioskIdleTimer);
+      const sec = Number(loadSystemConfig().kioskIdleSec) || 0;
+      if (sec > 0 && currentUser) kioskIdleTimer = setTimeout(logoutToCode, sec * 1000);
+    }
+
+    function loadAllHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || "[]") || []; } catch (_) { return []; }
+    }
+    function saveAllHistory(list) { localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list)); }
+
+    function addConsumptionRecord(user, itemText) {
+      const all = loadAllHistory();
+      all.unshift({ codigo: user.codigo, nome: user.nome, item: itemText, data: new Date().toLocaleString("pt-BR") });
+      saveAllHistory(all.slice(0, 300));
+    }
+
+    function renderAdminConsumption() {
+      const select = $("cfg-history-filter");
+      const users = loadUsers();
+      const selected = select.value || "ALL";
+      select.innerHTML = `<option value="ALL">Todos os usuarios</option>` + users.map((u) =>
+        `<option value="${escapeHtml(u.codigo)}">${escapeHtml(u.nome)} (${escapeHtml(u.codigo)})</option>`
+      ).join("");
+      select.value = users.some((u) => u.codigo === selected) ? selected : "ALL";
+      const all = loadAllHistory();
+      const filtered = select.value === "ALL" ? all : all.filter((h) => h.codigo === select.value);
+      $("consumption-box").innerHTML = filtered.length
+        ? filtered.map((h) => `<div class="history-line"><strong>${escapeHtml(h.nome)} (${escapeHtml(h.codigo)})</strong>: ${escapeHtml(h.item)} <span style="color:#94a3b8;">(${escapeHtml(h.data)})</span></div>`).join("")
+        : '<div class="history-line">Nenhum consumo registrado para este filtro.</div>';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function showScreen(name) {
+      $("screen-login").classList.toggle("hidden", name !== "login");
+      $("screen-config-lock").classList.toggle("hidden", name !== "config-lock");
+      $("screen-config").classList.toggle("hidden", name !== "config");
+      $("screen-menu").classList.toggle("hidden", name !== "menu");
+      $("screen-light-confirm").classList.toggle("hidden", name !== "light-confirm");
+      $("screen-countdown").classList.toggle("hidden", name !== "countdown");
+      resetKioskIdleTimer();
+    }
+
+    function setMenuSection(sec) {
+      setLightState("green", 75);
+      $("section-music").classList.toggle("hidden", sec !== "music");
+      $("section-catalog").classList.toggle("hidden", sec !== "catalog");
+      $("section-quiz-gate").classList.toggle("hidden", sec !== "quiz");
+    }
+
+    function renderCarousel() {
+      const item = BANNERS[bannerIndex];
+      const img = $("carousel-img");
+      const fb = $("carousel-fallback");
+      $("carousel-counter").textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
+      fb.classList.add("hidden");
+      img.style.display = "block";
+      img.dataset.triedFallback = "0";
+      img.classList.add("fading");
+      img.onerror = () => {
+        if (img.dataset.triedFallback === "0" && item.fallback) {
+          img.dataset.triedFallback = "1";
+          img.src = item.fallback;
+          return;
+        }
+        img.style.display = "none";
+        fb.textContent = `Nao foi possivel carregar o ${item.label} no GitHub.`;
+        fb.classList.remove("hidden");
+      };
+      img.onload = () => requestAnimationFrame(() => img.classList.remove("fading"));
+      img.src = item.raw;
+    }
+
+    function startCarouselAuto() {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => { bannerIndex = (bannerIndex + 1) % BANNERS.length; renderCarousel(); }, 5000);
+    }
+
+    function renderUsersList() {
+      const users = loadUsers();
+      const wrap = $("users-list");
+      wrap.innerHTML = users.map((u) => `
+        <div class="user-row">
+          <div><strong>${escapeHtml(u.codigo)}</strong> - ${escapeHtml(u.nome)} (${Number(u.idade)} anos)</div>
+          <button class="red" type="button" data-del="${escapeHtml(u.codigo)}">Excluir</button>
+        </div>
+      `).join("");
+      wrap.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          saveUsers(loadUsers().filter((u) => u.codigo !== btn.getAttribute("data-del")));
+          renderUsersList();
+          renderAdminConsumption();
+        });
+      });
+    }
+
+    function normalizeEspBase(ip) {
+      return String(ip || "192.168.4.1").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    }
+
+    async function callEspEndpoint(path) {
+      const base = normalizeEspBase(loadSystemConfig().espIp);
+      const url = `http://${base}${path}`;
+      const diag = $("esp-diag");
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        diag.textContent = `OK (${res.status}) em ${url}:\n${await res.text()}`;
+      } catch (_) {
+        try {
+          await fetch(url, { mode: "no-cors", cache: "no-store" });
+          diag.textContent = `Enviado (no-cors) para ${url}.`;
+        } catch (err) { diag.textContent = `Falha ao alcancar ${url}: ${err.message}`; }
+      }
+    }
+
+    async function triggerRelay(canal) {
+      const cfg = loadSystemConfig();
+      if (!cfg.espEnabled) return;
+      const ch = Math.min(4, Math.max(1, Number(canal) || 1));
+      const base = normalizeEspBase(cfg.espIp);
+      const pulseMs = Math.min(30, Math.max(1, Number(cfg.espPulseSec) || 3)) * 1000;
+      try {
+        await fetch(`http://${base}/rele?canal=${ch}&estado=1`, { mode: "no-cors", cache: "no-store" });
+        setTimeout(() => { fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors", cache: "no-store" }).catch(() => {}); }, pulseMs);
+      } catch (_) {}
+    }
+
+    async function fetchProducts() {
+      const cfg = loadSystemConfig();
+      const urlOk = cfg.sbUrl && !cfg.sbUrl.includes("SEU-PROJETO") && cfg.sbKey && !cfg.sbKey.includes("SUA_ANON_KEY");
+      if (!urlOk) {
+        if (cfg.sbFallback) return { items: LOCAL_CATALOG, warning: "Supabase nao configurado: exibindo catalogo local." };
+        throw new Error("Configure Supabase URL e anon key em Configuracao.");
+      }
+      const candidates = Array.from(new Set([(cfg.sbTable || "produtos_adega").trim(), "produtos_adega", "Produtos_Adega"].filter(Boolean)));
+      let lastErr = "";
+      for (const table of candidates) {
+        try {
+          const res = await fetch(`${cfg.sbUrl.replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(table)}?select=*`, {
+            headers: { apikey: cfg.sbKey, Authorization: `Bearer ${cfg.sbKey}` }
+          });
+          const raw = await res.text();
+          if (res.ok) return { items: JSON.parse(raw), warning: "" };
+          lastErr = `Supabase ${res.status}: ${raw}`;
+          if (!raw.includes("PGRST205")) break;
+        } catch (err) { lastErr = `Falha de rede: ${err.message}`; break; }
+      }
+      if (cfg.sbFallback) return { items: LOCAL_CATALOG, warning: `${lastErr} | Exibindo catalogo local.` };
+      throw new Error(lastErr);
+    }
+
+    function isAlcoholic(product) {
+      if (typeof product.alcool === "boolean") return product.alcool;
+      const cat = String(product.categoria || product.tipo || "").toLowerCase();
+      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado") || cat.includes("cachaca");
+    }
+
+    async function startCountdown(name, canal, lightColor) {
+      const cfg = loadSystemConfig();
+      let remaining = Math.min(60, Math.max(3, Number(cfg.countdownSec) || 10));
+      setLightState("amber", 100);
+      addConsumptionRecord(currentUser, `${name} (canal ${canal}, luz ${lightColor})`);
+      await triggerRelay(canal);
+      $("countdown-item").textContent = `${currentUser.nome}: ${name} (Canal ${canal} • Luz ${lightColor})`;
+      $("countdown-number").textContent = String(remaining);
+      showScreen("countdown");
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearInterval(countdownTimer);
+          saveQueue(loadQueue().filter((i) => i.codigo !== currentUser.codigo));
+          setMenuSection("music");
+          showScreen("menu");
+          return;
+        }
+        $("countdown-number").textContent = String(remaining);
+      }, 1000);
+    }
+
+    function renderProducts(products) {
+      const wrap = $("products-list");
+      const allowed = products.filter((p) => Number(currentUser.idade) >= 18 || !isAlcoholic(p));
+      if (!allowed.length) { wrap.innerHTML = "<p>Nenhum produto liberado para este perfil.</p>"; return; }
+      wrap.innerHTML = allowed.map((p, idx) => {
+        const name = p.nome || p.produto || `Item ${idx + 1}`;
+        const cat = p.categoria || (isAlcoholic(p) ? "Alcoolica" : "Suco");
+        const canal = p.canal || p.rele || (idx % 4) + 1;
+        const alc = isAlcoholic(p) ? "1" : "0";
+        return `<div class="product-item"><div><div><strong>${escapeHtml(name)}</strong></div><div class="product-meta">${escapeHtml(cat)} • Canal ${escapeHtml(canal)}</div></div><button class="green" type="button" data-name="${escapeHtml(name)}" data-canal="${escapeHtml(canal)}" data-alc="${alc}">Pedir</button></div>`;
+      }).join("");
+      wrap.querySelectorAll("button[data-name]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          setLightState("green", 80);
+          const name = btn.getAttribute("data-name");
+          const canal = btn.getAttribute("data-canal");
+          const alc = btn.getAttribute("data-alc") === "1";
+          pendingOrder = { name, canal, alc };
+          if (alc) { $("light-confirm-item").textContent = `${name} (Canal ${canal})`; showScreen("light-confirm"); }
+          else { await startCountdown(name, canal, "Verde"); }
+        });
+      });
+    }
+
+    async function handleLogin() {
+      const code = $("codigo-input").value.trim();
+      const found = loadUsers().find((u) => u.codigo === code);
+      if (!found) { alert("Codigo nao encontrado. Cadastre na Configuracao."); return; }
+      currentUser = found;
+      enqueueUser(found);
+      setLightState("blue", 45);
+      $("warn-box").classList.add("hidden");
+      $("error-box").classList.add("hidden");
+      $("products-list").innerHTML = "Carregando bebidas...";
+      $("welcome-title").textContent = `${getGreeting()}, ${found.nome}! Bem-vindo.`;
+      $("welcome-question").textContent = "O que voce deseja?";
+      $("age-status").textContent = Number(found.idade) >= 18
+        ? `${found.idade} anos - Bebidas com alcool e suco liberados.`
+        : `${found.idade} anos - Apenas sucos liberados.`;
+      $("quiz-status-box").classList.add("hidden");
+      $("quiz-live-area").classList.add("hidden");
+      renderQueueNotice();
+      renderLiveStage();
+      setMenuSection("music");
+      showScreen("menu");
+      try {
+        const result = await fetchProducts();
+        if (result.warning) { $("warn-box").textContent = result.warning; $("warn-box").classList.remove("hidden"); }
+        renderProducts(result.items);
+      } catch (err) { $("error-box").textContent = err.message; $("error-box").classList.remove("hidden"); $("products-list").innerHTML = ""; }
+    }
+
+    function syncConfigForm() {
+      const cfg = loadSystemConfig();
+      const live = loadLiveState();
+      $("cfg-admin-pass").value = cfg.adminPass || "9110";
+      $("cfg-radio-url").value = cfg.radioUrl || "";
+      $("cfg-ig-radio-url").value = cfg.igRadioUrl || "";
+      $("cfg-ig-pessoal-url").value = cfg.igPessoalUrl || "";
+      $("cfg-quiz-open").checked = Boolean(cfg.quizOpen);
+      $("cfg-quiz-question").value = cfg.quizQuestion || "";
+      $("cfg-quiz-opt1").value = (cfg.quizOptions && cfg.quizOptions[0]) || "";
+      $("cfg-quiz-opt2").value = (cfg.quizOptions && cfg.quizOptions[1]) || "";
+      $("cfg-quiz-opt3").value = (cfg.quizOptions && cfg.quizOptions[2]) || "";
+      $("cfg-now-playing").value = cfg.nowPlaying || live.currentSong || "";
+      $("cfg-music-overlay-sec").value = cfg.musicOverlaySec || 5;
+      $("cfg-raffle-prize").value = cfg.rafflePrize || "";
+      $("cfg-raffle-extra").value = cfg.raffleExtra || "";
+      $("raffle-result").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Sorteio: nenhum ganhador ainda.";
+      $("cfg-countdown-sec").value = cfg.countdownSec || 10;
+      $("cfg-kiosk-idle-sec").value = cfg.kioskIdleSec || 0;
+      $("cfg-kiosk-mode").checked = Boolean(cfg.kioskMode);
+      $("esp-ip").value = cfg.espIp;
+      $("esp-pulse").value = cfg.espPulseSec;
+      $("esp-enabled").checked = Boolean(cfg.espEnabled);
+      $("sb-url").value = cfg.sbUrl;
+      $("sb-key").value = cfg.sbKey;
+      $("sb-table").value = cfg.sbTable;
+      $("sb-fallback").checked = Boolean(cfg.sbFallback);
+      renderUsersList();
+      renderAdminQueue();
+      renderAdminQuizWaiting();
+      renderAdminConsumption();
+    }
+
+    function collectConfigForm() {
+      const prev = loadSystemConfig();
+      const next = {
+        ...prev,
+        adminPass: ($("cfg-admin-pass").value || "").trim() || "9110",
+        radioUrl: ($("cfg-radio-url").value || "").trim(),
+        igRadioUrl: ($("cfg-ig-radio-url").value || "").trim(),
+        igPessoalUrl: ($("cfg-ig-pessoal-url").value || "").trim(),
+        quizOpen: $("cfg-quiz-open").checked,
+        quizQuestion: ($("cfg-quiz-question").value || "").trim() || "Qual opcao voce escolhe agora?",
+        quizOptions: [
+          ($("cfg-quiz-opt1").value || "").trim() || "Opcao 1",
+          ($("cfg-quiz-opt2").value || "").trim() || "Opcao 2",
+          ($("cfg-quiz-opt3").value || "").trim() || "Opcao 3"
+        ],
+        nowPlaying: ($("cfg-now-playing").value || "").trim() || "Musica tocando ao vivo",
+        musicOverlaySec: Math.min(30, Math.max(3, Number($("cfg-music-overlay-sec").value) || 5)),
+        rafflePrize: ($("cfg-raffle-prize").value || "").trim(),
+        raffleExtra: ($("cfg-raffle-extra").value || "").trim(),
+        countdownSec: Math.min(60, Math.max(3, Number($("cfg-countdown-sec").value) || 10)),
+        kioskIdleSec: Math.max(0, Number($("cfg-kiosk-idle-sec").value) || 0),
+        kioskMode: $("cfg-kiosk-mode").checked,
+        espIp: normalizeEspBase($("esp-ip").value) || "192.168.4.1",
+        espPulseSec: Math.min(30, Math.max(1, Number($("esp-pulse").value) || 3)),
+        espEnabled: $("esp-enabled").checked,
+        sbUrl: ($("sb-url").value || "").trim(),
+        sbKey: ($("sb-key").value || "").trim(),
+        sbTable: ($("sb-table").value || "produtos_adega").trim(),
+        sbFallback: $("sb-fallback").checked
+      };
+      saveSystemConfig(next);
+      applyLinksAndKiosk();
+      return next;
+    }
+
+    // Eventos
+    $("btn-entrar").addEventListener("click", handleLogin);
+    $("codigo-input").addEventListener("keydown", (e) => { if (e.key === "Enter") handleLogin(); });
+    $("btn-go-music").addEventListener("click", () => setMenuSection("music"));
+    $("btn-go-catalog").addEventListener("click", () => setMenuSection("catalog"));
+    $("btn-go-quiz").addEventListener("click", () => setMenuSection("quiz"));
+
+    $("btn-quiz-yes").addEventListener("click", () => {
+      const cfg = loadSystemConfig();
+      const statusBox = $("quiz-status-box");
+      const area = $("quiz-live-area");
+      if (!cfg.quizOpen) {
+        if (currentUser) addQuizWaiting(currentUser);
+        statusBox.textContent = "Aguardando confirmacao do administrador para liberar o quiz...";
+        statusBox.classList.remove("hidden");
+        area.classList.add("hidden");
+        return;
+      }
+      statusBox.classList.add("hidden");
+      area.classList.remove("hidden");
+      $("quiz-live-question").textContent = cfg.quizQuestion;
+      $("quiz-live-answer").classList.add("hidden");
+      $("quiz-live-options").innerHTML = (cfg.quizOptions || []).map((opt) =>
+        `<button class="quiz-option" type="button" data-qpick="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`
+      ).join("");
+      $("quiz-live-options").querySelectorAll("[data-qpick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = btn.getAttribute("data-qpick");
+          if (currentUser) addConsumptionRecord(currentUser, `Quiz: ${picked}`);
+          $("quiz-live-answer").textContent = `Resposta registrada: ${picked}`;
+          $("quiz-live-answer").classList.remove("hidden");
+        });
+      });
+    });
+    $("btn-quiz-no").addEventListener("click", () => setMenuSection("music"));
+
+    $("btn-refresh-queue").addEventListener("click", renderQueueNotice);
+    $("btn-skip-queue").addEventListener("click", () => {
+      if (!currentUser) return;
+      const q = loadQueue().filter((i) => i.codigo !== currentUser.codigo);
+      q.unshift({ codigo: currentUser.codigo, nome: currentUser.nome, entrou: new Date().toLocaleTimeString("pt-BR") });
+      saveQueue(q);
+      renderQueueNotice();
+    });
+    $("btn-advance-queue").addEventListener("click", () => { const q = loadQueue(); q.shift(); saveQueue(q); renderAdminQueue(); });
+    $("btn-clear-queue").addEventListener("click", () => { saveQueue([]); renderAdminQueue(); });
+
+    $("btn-blink-light").addEventListener("click", () => { setLightState("amber", 100); callEspEndpoint("/teste-led"); setTimeout(() => setLightState("green", 75), 1200); });
+    $("btn-confirm-pour").addEventListener("click", async () => {
+      if (!pendingOrder) return;
+      const { name, canal } = pendingOrder;
+      pendingOrder = null;
+      await startCountdown(name, canal, $("light-color-select").value);
+    });
+    $("btn-cancel-pour").addEventListener("click", () => { pendingOrder = null; setLightState("green", 70); showScreen("menu"); });
+
+    $("btn-play-music").addEventListener("click", () => {
+      setLightState("green", 80);
+      const song = $("music-request-input").value.trim();
+      if (!song) { alert("Digite o nome da musica ou artista."); return; }
+      const requester = currentUser ? currentUser.nome : "Convidado";
+      if (currentUser) addConsumptionRecord(currentUser, `Musica (Play): ${song}`);
+      $("music-request-input").value = "";
+      triggerMusicOverlay(song, requester);
+    });
+
+    $("btn-announce-song").addEventListener("click", () => {
+      const cfg = collectConfigForm();
+      saveLiveState({ ...loadLiveState(), currentSong: cfg.nowPlaying, overlayText: `No ar agora: ${cfg.nowPlaying}` });
+      renderLiveStage();
+      alert(`Musica anunciada: ${cfg.nowPlaying}`);
+    });
+
+    $("btn-run-raffle").addEventListener("click", () => {
+      const cfg = collectConfigForm();
+      const names = loadUsers().map((u) => u.nome);
+      const extras = (cfg.raffleExtra || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const pool = Array.from(new Set([...names, ...extras]));
+      if (!pool.length) { alert("Sem participantes cadastrados para o sorteio."); return; }
+      const winner = pool[Math.floor(Math.random() * pool.length)];
+      const text = `${winner} — ${cfg.rafflePrize || "Premio Adega Argolo"}`;
+      saveLiveState({ ...loadLiveState(), winnerText: text, overlayText: `SORTEIO! Ganhador: ${text}` });
+      $("raffle-result").textContent = `Sorteio: ${text}`;
+      renderLiveStage();
+    });
+
+    $("btn-announce-raffle").addEventListener("click", () => {
+      const live = loadLiveState();
+      if (!live.winnerText) { alert("Faca um sorteio primeiro."); return; }
+      saveLiveState({ ...live, overlayText: `ANUNCIO DE SORTEIO: ${live.winnerText}` });
+      renderLiveStage();
+      alert(`Sorteio anunciado: ${live.winnerText}`);
+    });
+
+    $("btn-open-config").addEventListener("click", () => { $("admin-pass-input").value = ""; showScreen("config-lock"); });
+    $("btn-cancel-lock").addEventListener("click", () => showScreen("login"));
+    $("btn-unlock-config").addEventListener("click", () => {
+      if ($("admin-pass-input").value === (loadSystemConfig().adminPass || "9110")) { syncConfigForm(); showScreen("config"); }
+      else { alert("Senha incorreta!"); }
+    });
+    $("admin-pass-input").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-unlock-config").click(); });
+
+    $("btn-save-user").addEventListener("click", () => {
+      const codigo = $("cfg-codigo").value.trim();
+      const nome = $("cfg-nome").value.trim();
+      const idade = Number($("cfg-idade").value);
+      if (!/^\d{4}$/.test(codigo) || !nome || !idade) { alert("Preencha codigo de 4 digitos, nome e idade."); return; }
+      saveUsers([...loadUsers().filter((u) => u.codigo !== codigo), { codigo, nome, idade }]);
+      $("cfg-codigo").value = ""; $("cfg-nome").value = ""; $("cfg-idade").value = "";
+      renderUsersList(); renderAdminConsumption();
+    });
+
+    $("cfg-history-filter").addEventListener("change", renderAdminConsumption);
+    $("btn-clear-history").addEventListener("click", () => { if (confirm("Deseja apagar todo o historico?")) { saveAllHistory([]); renderAdminConsumption(); } });
+    $("btn-esp-status").addEventListener("click", () => { collectConfigForm(); callEspEndpoint("/status"); });
+    $("btn-esp-led").addEventListener("click", () => { collectConfigForm(); callEspEndpoint("/teste-led"); });
+    document.querySelectorAll("[data-test-rele]").forEach((btn) => btn.addEventListener("click", () => { collectConfigForm(); callEspEndpoint(`/rele?canal=${btn.getAttribute("data-test-rele")}&estado=1`); }));
+    $("btn-save-sb").addEventListener("click", () => { collectConfigForm(); alert("Configuracoes salvas neste navegador."); });
+    $("btn-back-login").addEventListener("click", () => { collectConfigForm(); showScreen("login"); });
+    $("btn-countdown-back").addEventListener("click", () => { if (countdownTimer) clearInterval(countdownTimer); setLightState("green", 70); showScreen("menu"); });
+    $("btn-logout").addEventListener("click", logoutToCode);
+
+    ["click", "touchstart", "keydown"].forEach((ev) => document.addEventListener(ev, resetKioskIdleTimer, { passive: true }));
+
+    loadUsers();
+    applyLinksAndKiosk();
+    setLightState("blue", 40);
+    renderLiveStage();
+    renderCarousel();
+    startCarouselAuto();
+  </script>
+</body>
+</html>
