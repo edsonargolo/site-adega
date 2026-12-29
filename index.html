@@ -3,80 +3,669 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adega — Balcão de Pedidos</title>
+  <title>Adega - Balcao de Pedidos</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 960px; margin: 24px auto; padding: 16px; display: flex; flex-direction: column; gap: 20px; background: #f4f4f9; }
-    input, button { padding: 10px; box-sizing: border-box; }
-    h2, h3 { margin: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: #f4f4f9;
+      color: #222;
+    }
+    input, button {
+      padding: 10px;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    h2, h3, h4 { margin: 0; }
+    .oculto { display: none !important; }
 
-    .box-sessao { border: 1px solid #ccc; padding: 16px; background: #fff; border-radius: 6px; }
-    .linha { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    #btnIniciar { flex-shrink: 0; cursor: pointer; background: #28a745; color: #fff; border: none; border-radius: 4px; }
-    .badge { font-weight: bold; margin-top: 10px; color: #007bff; }
+    .card {
+      border: 1px solid #ccc;
+      padding: 16px;
+      background: #fff;
+      border-radius: 8px;
+    }
+    .linha {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+    }
 
-    .conteudo-principal { display: flex; gap: 20px; flex-wrap: wrap; }
+    #btnEntrar {
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 10px 18px;
+      font-weight: bold;
+    }
+    #btnConfig {
+      background: #343a40;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 10px 16px;
+      width: 100%;
+    }
+    #btnVoltarInicio, #btnSair {
+      background: #6c757d;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+    #btnCadastrar {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
 
-    #catalogo-produtos { flex: 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; align-items: start; }
-    .produto-card { border: 1px solid #eee; padding: 12px; text-align: center; background: #fff; display: flex; flex-direction: column; gap: 8px; border-radius: 6px; }
-    .produto-card img { max-width: 100%; height: 150px; object-fit: contain; border-radius: 4px; background: #f9f9f9; }
-    .produto-nome { font-weight: bold; font-size: 1.1em; }
-    .produto-preco { color: #28a745; font-size: 1.2em; font-weight: bold; }
-    .btn-add { cursor: pointer; background-color: #007bff; color: white; border: none; width: 100%; font-size: 1em; border-radius: 4px; }
+    .badge {
+      font-weight: bold;
+      margin-top: 10px;
+      color: #007bff;
+    }
+    .erro-msg {
+      color: #c00;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .ok-msg {
+      color: #1e7e34;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    /* Carrossel de propagandas */
+    #carrossel-propagandas {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
+      overflow: hidden;
+    }
+    .carrossel-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      color: #555;
+      font-weight: bold;
+    }
+    .carrossel-janela {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      background: #111;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carrossel-janela img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carrossel-erro {
+      display: none;
+      color: #fff;
+      font-size: 13px;
+      text-align: center;
+      padding: 14px;
+    }
+    .carrossel-erro.ativo { display: block; }
+    .carrossel-controles {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .carrossel-btn {
+      background: #222;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .carrossel-dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex: 1;
+    }
+    .carrossel-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: none;
+      background: #ccc;
+      cursor: pointer;
+      padding: 0;
+    }
+    .carrossel-dot.ativo { background: #007bff; }
+
+    /* Lista de usuarios */
+    .lista-usuarios {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .usuario-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      background: #fafafa;
+      font-size: 14px;
+    }
+    .btn-remover {
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Area logada */
+    .topo-logado {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .conteudo-principal {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin-top: 14px;
+    }
+    .coluna-catalogo {
+      flex: 2;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #catalogo-produtos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .produto-card {
+      border: 1px solid #eee;
+      padding: 12px;
+      text-align: center;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-radius: 6px;
+    }
+    .produto-card img {
+      max-width: 100%;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #f9f9f9;
+    }
+    .produto-nome { font-weight: bold; font-size: 1.05em; }
+    .produto-preco { color: #28a745; font-size: 1.15em; font-weight: bold; }
+    .btn-add {
+      cursor: pointer;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 4px;
+      font-weight: bold;
+    }
     .btn-add:hover { background-color: #0056b3; }
-    .btn-add:disabled { background-color: #ccc; cursor: not-allowed; }
+    .btn-add:disabled {
+      background-color: #ccc;
+      color: #555;
+      cursor: not-allowed;
+    }
 
-    #painel-log { flex: 1; border: 1px solid #ccc; padding: 12px; min-height: 250px; background: #fff; white-space: pre-wrap; font-size: 13px; border-radius: 6px; }
-
-    .loading { text-align: center; color: #666; grid-column: 1 / -1; padding: 20px; }
-    .erro-db { color: #c00; font-size: 0.95em; background: #ffeaea; border: 1px solid #f5c2c2; border-radius: 6px; }
+    #painel-log {
+      flex: 1;
+      min-width: 260px;
+      border: 1px solid #ccc;
+      padding: 12px;
+      min-height: 240px;
+      background: #fff;
+      white-space: pre-wrap;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+    .loading {
+      text-align: center;
+      color: #666;
+      grid-column: 1 / -1;
+      padding: 20px;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+    .erro-db {
+      color: #c00;
+      font-size: 0.95em;
+      background: #ffeaea;
+      border: 1px solid #f5c2c2;
+    }
   </style>
 </head>
 <body>
 
-  <h2>Adega — Balcão de Pedidos</h2>
+  <h2>Adega - Balcao de Pedidos</h2>
 
-  <div class="box-sessao">
-    <label for="nomeCliente">Nome do cliente para iniciar o pedido</label>
+  <!-- TELA 1: INICIO (CODIGO DE 4 DIGITOS + BANNER + CONFIGURACOES) -->
+  <section id="tela-inicio" class="card">
+    <label for="codigoAcesso"><strong>Insira seu codigo</strong> (4 digitos)</label>
     <div class="linha">
-      <input id="nomeCliente" type="text" placeholder="Digite o nome" style="flex:1;" />
-      <button id="btnIniciar" type="button">Iniciar / Resetar pedido</button>
+      <input
+        id="codigoAcesso"
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="0000"
+        style="flex: 1; max-width: 180px; text-align: center; font-size: 20px; letter-spacing: 6px;"
+      />
+      <button id="btnEntrar" type="button">Entrar</button>
     </div>
-    <div class="badge" id="statusSessao">Nenhuma sessão ativa. Digite um nome acima para começar.</div>
-  </div>
+    <div id="msgInicio" class="erro-msg"></div>
 
-  <div class="conteudo-principal">
-    <div id="catalogo-produtos">
-      <div class="loading">Carregando cardápio...</div>
+    <div style="margin-top: 18px;" id="carrossel-propagandas" aria-label="Propagandas">
+      <div class="carrossel-topo">
+        <span>Publicidade</span>
+        <span id="carrossel-contador">1 / 3</span>
+      </div>
+      <div class="carrossel-janela">
+        <img id="carrossel-img" src="" alt="Propaganda da Radio Rede Dakota" />
+        <div id="carrossel-erro" class="carrossel-erro"></div>
+      </div>
+      <div class="carrossel-controles">
+        <button type="button" class="carrossel-btn" id="btnPrevBanner">Anterior</button>
+        <div class="carrossel-dots" id="carrossel-dots"></div>
+        <button type="button" class="carrossel-btn" id="btnNextBanner">Proxima</button>
+      </div>
     </div>
 
-    <div style="flex:1; min-width: 260px;">
-      <h3>Histórico em tempo real</h3>
-      <div id="painel-log">Aguardando início do pedido...</div>
+    <div style="margin-top: 16px;">
+      <button id="btnConfig" type="button">Configuracoes</button>
     </div>
-  </div>
+  </section>
+
+  <!-- TELA 2: CONFIGURACOES (CADASTRAR USUARIO) -->
+  <section id="tela-config" class="card oculto">
+    <div class="topo-logado">
+      <h3>Configuracoes - Cadastrar Usuario</h3>
+      <button id="btnVoltarInicio" type="button">Voltar</button>
+    </div>
+
+    <div class="linha" style="margin-top: 14px;">
+      <input
+        id="cadCodigo"
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="Codigo (4 digitos)"
+        style="flex: 1; min-width: 140px;"
+      />
+      <input
+        id="cadNome"
+        type="text"
+        placeholder="Nome do usuario"
+        style="flex: 2; min-width: 180px;"
+      />
+      <input
+        id="cadIdade"
+        type="number"
+        min="1"
+        max="120"
+        placeholder="Idade"
+        style="flex: 1; min-width: 90px;"
+      />
+      <button id="btnCadastrar" type="button">Salvar</button>
+    </div>
+    <div id="msgConfig"></div>
+
+    <h4 style="margin-top: 18px;">Usuarios cadastrados</h4>
+    <div id="listaUsuarios" class="lista-usuarios"></div>
+  </section>
+
+  <!-- TELA 3: SISTEMA LIBERADO APOS CODIGO -->
+  <section id="tela-app" class="oculto">
+    <div class="card">
+      <div class="topo-logado">
+        <div>
+          <h3 id="tituloBemVindo">Bem-vindo!</h3>
+          <div id="statusIdade" class="badge"></div>
+        </div>
+        <button id="btnSair" type="button">Sair / Trocar codigo</button>
+      </div>
+    </div>
+
+    <div class="conteudo-principal">
+      <div class="coluna-catalogo">
+        <div id="catalogo-produtos">
+          <div class="loading">Carregando cardapio...</div>
+        </div>
+      </div>
+
+      <div style="flex: 1; min-width: 260px;">
+        <h3>Historico em tempo real</h3>
+        <div id="painel-log">Aguardando pedidos...</div>
+      </div>
+    </div>
+  </section>
 
   <script>
     const SUPABASE_URL = "https://krloiruhtkgncvrrkyln.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtybG9pcnVodGtnbmN2cnJreWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0OTM4NTcsImV4cCI6MjExNDA2OTg1N30.fU7BgITRiw-q3NSTPiStIG1IQZSo0qTwJkpfQWBbmCU";
     const TABELA_LOG = "Eventos_Adega";
     const TABELA_PRODUTOS = "Produtos_Adega";
+    const STORAGE_USUARIOS = "adega_usuarios_v1";
 
-    let nomeAtual = "";
-    let sessaoId = "";
-    let timerAtualizacao = null;
-
-    const nomeInput = document.getElementById("nomeCliente");
-    const statusSessao = document.getElementById("statusSessao");
-    const painelLog = document.getElementById("painel-log");
-    const catalogoEl = document.getElementById("catalogo-produtos");
+    const BANNERS_PROPAGANDA = [
+      {
+        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAKOTA.jpg",
+        alt: "Voce ja escutou a Radio Rede Dakota"
+      },
+      {
+        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg",
+        alt: "Nas OTTs para todo o Brasil e nos provedores regionais"
+      },
+      {
+        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg",
+        alt: "Diretorios da Radio Rede Dakota"
+      }
+    ];
 
     const IMAGEM_PADRAO = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='100%25' height='100%25' fill='%23eeeeee'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23999999' font-family='Arial' font-size='14'%3ESem Imagem%3C/text%3E%3C/svg%3E";
 
-    async function enviarEvento(acao, detalhe = "") {
-      if (!sessaoId) return;
+    let usuarioAtual = null;
+    let sessaoId = "";
+    let timerAtualizacao = null;
+    let indiceBanner = 0;
+    let timerCarrossel = null;
 
-      const registroLocal = `[${new Date().toLocaleTimeString()}] ${nomeAtual}: ${acao}${detalhe ? " — " + detalhe : ""}`;
-      painelLog.textContent = registroLocal + "\n" + (painelLog.textContent === "Aguardando início do pedido..." ? "" : painelLog.textContent);
+    const telaInicio = document.getElementById("tela-inicio");
+    const telaConfig = document.getElementById("tela-config");
+    const telaApp = document.getElementById("tela-app");
+
+    const codigoAcesso = document.getElementById("codigoAcesso");
+    const msgInicio = document.getElementById("msgInicio");
+    const cadCodigo = document.getElementById("cadCodigo");
+    const cadNome = document.getElementById("cadNome");
+    const cadIdade = document.getElementById("cadIdade");
+    const msgConfig = document.getElementById("msgConfig");
+    const listaUsuariosEl = document.getElementById("listaUsuarios");
+
+    const tituloBemVindo = document.getElementById("tituloBemVindo");
+    const statusIdade = document.getElementById("statusIdade");
+    const catalogoEl = document.getElementById("catalogo-produtos");
+    const painelLog = document.getElementById("painel-log");
+
+    const carrosselImg = document.getElementById("carrossel-img");
+    const carrosselErro = document.getElementById("carrossel-erro");
+    const carrosselContador = document.getElementById("carrossel-contador");
+    const carrosselDots = document.getElementById("carrossel-dots");
+
+    function carregarUsuarios() {
+      try {
+        const bruto = localStorage.getItem(STORAGE_USUARIOS);
+        if (bruto) {
+          const parsed = JSON.parse(bruto);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) {}
+      // Pre-cadastro padrao (pode editar ou remover em Configuracoes)
+      const padrao = [{ codigo: "1234", nome: "Edson", idade: 26 }];
+      salvarUsuarios(padrao);
+      return padrao;
+    }
+
+    function salvarUsuarios(lista) {
+      localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(lista));
+    }
+
+    function renderizarListaUsuarios() {
+      const lista = carregarUsuarios();
+      listaUsuariosEl.innerHTML = "";
+      if (!lista.length) {
+        listaUsuariosEl.innerHTML = '<div style="color:#666; font-size:14px;">Nenhum usuario cadastrado ainda.</div>';
+        return;
+      }
+
+      lista.forEach((u) => {
+        const item = document.createElement("div");
+        item.className = "usuario-item";
+        const liberado = Number(u.idade) > 17 ? "Alcool + Suco" : "Apenas Suco";
+        item.innerHTML = `
+          <div>
+            <strong>${u.codigo}</strong> - ${u.nome} (${u.idade} anos)
+            <span style="color:#555;">[${liberado}]</span>
+          </div>
+          <button type="button" class="btn-remover" data-codigo="${u.codigo}">Remover</button>
+        `;
+        listaUsuariosEl.appendChild(item);
+      });
+    }
+
+    function mostrarTela(qual) {
+      telaInicio.classList.toggle("oculto", qual !== "inicio");
+      telaConfig.classList.toggle("oculto", qual !== "config");
+      telaApp.classList.toggle("oculto", qual !== "app");
+
+      if (qual === "inicio") {
+        codigoAcesso.value = "";
+        msgInicio.textContent = "";
+        iniciarCarrossel();
+      } else {
+        clearInterval(timerCarrossel);
+      }
+
+      if (qual === "config") {
+        msgConfig.textContent = "";
+        renderizarListaUsuarios();
+      }
+    }
+
+    // Carrossel
+    function montarDotsCarrossel() {
+      carrosselDots.innerHTML = "";
+      BANNERS_PROPAGANDA.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "carrossel-dot" + (idx === indiceBanner ? " ativo" : "");
+        dot.setAttribute("aria-label", `Propaganda ${idx + 1}`);
+        dot.addEventListener("click", () => mostrarBanner(idx));
+        carrosselDots.appendChild(dot);
+      });
+    }
+
+    function mostrarBanner(idx) {
+      const total = BANNERS_PROPAGANDA.length;
+      if (!total) return;
+      indiceBanner = ((idx % total) + total) % total;
+      const item = BANNERS_PROPAGANDA[indiceBanner];
+
+      carrosselErro.classList.remove("ativo");
+      carrosselErro.textContent = "";
+      carrosselImg.style.display = "block";
+      carrosselImg.alt = item.alt;
+
+      carrosselImg.onload = () => {
+        carrosselErro.classList.remove("ativo");
+        carrosselImg.style.display = "block";
+      };
+      carrosselImg.onerror = () => {
+        carrosselImg.style.display = "none";
+        carrosselErro.classList.add("ativo");
+        carrosselErro.textContent = `Nao foi possivel carregar o banner ${indiceBanner + 1} no GitHub.`;
+      };
+
+      carrosselImg.src = item.src;
+      carrosselContador.textContent = `${indiceBanner + 1} / ${total}`;
+      montarDotsCarrossel();
+    }
+
+    function iniciarCarrossel() {
+      clearInterval(timerCarrossel);
+      mostrarBanner(0);
+      timerCarrossel = setInterval(() => mostrarBanner(indiceBanner + 1), 5000);
+    }
+
+    document.getElementById("btnPrevBanner").addEventListener("click", () => mostrarBanner(indiceBanner - 1));
+    document.getElementById("btnNextBanner").addEventListener("click", () => mostrarBanner(indiceBanner + 1));
+
+    // Apenas numeros no campo de codigo
+    function somenteDigitos(el) {
+      el.value = el.value.replace(/\D/g, "").slice(0, 4);
+    }
+    codigoAcesso.addEventListener("input", () => somenteDigitos(codigoAcesso));
+    cadCodigo.addEventListener("input", () => somenteDigitos(cadCodigo));
+
+    // Navegacao
+    document.getElementById("btnConfig").addEventListener("click", () => mostrarTela("config"));
+    document.getElementById("btnVoltarInicio").addEventListener("click", () => mostrarTela("inicio"));
+
+    document.getElementById("btnSair").addEventListener("click", () => {
+      usuarioAtual = null;
+      sessaoId = "";
+      clearInterval(timerAtualizacao);
+      mostrarTela("inicio");
+    });
+
+    // Cadastro de usuario
+    document.getElementById("btnCadastrar").addEventListener("click", () => {
+      const codigo = cadCodigo.value.trim();
+      const nome = cadNome.value.trim();
+      const idade = Number(cadIdade.value);
+
+      if (codigo.length !== 4) {
+        msgConfig.className = "erro-msg";
+        msgConfig.textContent = "O codigo precisa ter exatamente 4 digitos.";
+        return;
+      }
+      if (!nome) {
+        msgConfig.className = "erro-msg";
+        msgConfig.textContent = "Digite o nome do usuario.";
+        return;
+      }
+      if (!Number.isFinite(idade) || idade < 1 || idade > 120) {
+        msgConfig.className = "erro-msg";
+        msgConfig.textContent = "Digite uma idade valida.";
+        return;
+      }
+
+      const lista = carregarUsuarios();
+      const existenteIdx = lista.findIndex(u => u.codigo === codigo);
+      if (existenteIdx >= 0) {
+        lista[existenteIdx] = { codigo, nome, idade };
+      } else {
+        lista.push({ codigo, nome, idade });
+      }
+      salvarUsuarios(lista);
+
+      cadCodigo.value = "";
+      cadNome.value = "";
+      cadIdade.value = "";
+      msgConfig.className = "ok-msg";
+      msgConfig.textContent = `Usuario ${nome} (codigo ${codigo}) salvo com sucesso!`;
+      renderizarListaUsuarios();
+    });
+
+    listaUsuariosEl.addEventListener("click", (e) => {
+      if (e.target && e.target.classList.contains("btn-remover")) {
+        const codigo = e.target.dataset.codigo;
+        const novaLista = carregarUsuarios().filter(u => u.codigo !== codigo);
+        salvarUsuarios(novaLista);
+        renderizarListaUsuarios();
+      }
+    });
+
+    // Login com codigo de 4 digitos
+    async function entrarComCodigo() {
+      const codigo = codigoAcesso.value.trim();
+      if (codigo.length !== 4) {
+        msgInicio.textContent = "Digite um codigo de 4 digitos.";
+        return;
+      }
+
+      const lista = carregarUsuarios();
+      const encontrado = lista.find(u => u.codigo === codigo);
+      if (!encontrado) {
+        msgInicio.textContent = "Codigo nao cadastrado. Va em Configuracoes para cadastrar.";
+        return;
+      }
+
+      usuarioAtual = encontrado;
+      sessaoId = "sess_" + Date.now();
+      tituloBemVindo.textContent = `Bem-vindo, ${usuarioAtual.nome}`;
+
+      if (Number(usuarioAtual.idade) > 17) {
+        statusIdade.textContent = `${usuarioAtual.idade} anos - Bebidas com alcool e suco liberados.`;
+        statusIdade.style.color = "#1e7e34";
+      } else {
+        statusIdade.textContent = `${usuarioAtual.idade} anos - Somente suco liberado (alcool bloqueado).`;
+        statusIdade.style.color = "#c00";
+      }
+
+      painelLog.textContent = "";
+      mostrarTela("app");
+      await enviarEvento("Entrou com codigo", usuarioAtual.codigo);
+      await carregarProdutos();
+
+      clearInterval(timerAtualizacao);
+      timerAtualizacao = setInterval(buscarHistorico, 3000);
+    }
+
+    document.getElementById("btnEntrar").addEventListener("click", entrarComCodigo);
+    codigoAcesso.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") entrarComCodigo();
+    });
+
+    // Verifica se o produto eh suco (liberado para menores de 18)
+    function ehSuco(produto) {
+      const texto = `${produto.categoria || ""} ${produto.nome || ""}`.toLowerCase();
+      return texto.includes("suco");
+    }
+
+    // Supabase: logs e produtos
+    async function enviarEvento(acao, detalhe = "") {
+      if (!sessaoId || !usuarioAtual) return;
+
+      const registroLocal = `[${new Date().toLocaleTimeString()}] ${usuarioAtual.nome}: ${acao}${detalhe ? " - " + detalhe : ""}`;
+      painelLog.textContent = registroLocal + "\n" + painelLog.textContent;
 
       try {
         await fetch(`${SUPABASE_URL}/rest/v1/${TABELA_LOG}`, {
@@ -89,13 +678,13 @@
           },
           body: JSON.stringify({
             sessao_id: sessaoId,
-            nome: nomeAtual,
+            nome: usuarioAtual.nome,
             acao,
             detalhe
           })
         });
       } catch (e) {
-        painelLog.textContent = `Aviso (sem gravar no banco ainda): ${e.message}\n` + painelLog.textContent;
+        painelLog.textContent = `Aviso: ${e.message}\n` + painelLog.textContent;
       }
     }
 
@@ -104,28 +693,27 @@
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/${TABELA_LOG}?sessao_id=eq.${encodeURIComponent(sessaoId)}&order=id.desc&limit=15`,
-          {
-            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-          }
+          { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }
         );
         if (!res.ok) return;
         const linhas = await res.json();
         if (Array.isArray(linhas) && linhas.length) {
           painelLog.textContent = linhas
-            .map(l => `[${new Date(l.criado_em).toLocaleTimeString()}] ${l.nome} — ${l.acao}${l.detalhe ? " — " + l.detalhe : ""}`)
+            .map(l => {
+              const hora = l.criado_em ? new Date(l.criado_em).toLocaleTimeString() : new Date().toLocaleTimeString();
+              return `[${hora}] ${l.nome} - ${l.acao}${l.detalhe ? " - " + l.detalhe : ""}`;
+            })
             .join("\n");
         }
       } catch (_) {}
     }
 
     async function carregarProdutos() {
-      catalogoEl.innerHTML = '<div class="loading">Carregando cardápio...</div>';
+      catalogoEl.innerHTML = '<div class="loading">Carregando cardapio...</div>';
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/${TABELA_PRODUTOS}?select=*&order=categoria.asc,nome.asc`,
-          {
-            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-          }
+          { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }
         );
 
         if (!res.ok) {
@@ -136,7 +724,6 @@
 
         const produtos = await res.json();
         renderizarCatalogo(produtos);
-
       } catch (err) {
         catalogoEl.innerHTML = `<div class="loading erro-db">Falha de rede: ${err.message}</div>`;
       }
@@ -145,71 +732,50 @@
     function renderizarCatalogo(produtos) {
       catalogoEl.innerHTML = "";
       if (!Array.isArray(produtos) || !produtos.length) {
-        catalogoEl.innerHTML = '<div class="loading">Nenhum produto cadastrado na tabela Produtos_Adega.</div>';
+        catalogoEl.innerHTML = '<div class="loading">Nenhum produto cadastrado no momento.</div>';
         return;
       }
 
+      const maiorDeIdade = usuarioAtual && Number(usuarioAtual.idade) > 17;
       let categoriaAtual = "";
 
       produtos.forEach(p => {
         if (p.categoria && p.categoria !== categoriaAtual) {
           categoriaAtual = p.categoria;
-          const catTitulo = document.createElement('h4');
+          const catTitulo = document.createElement("h4");
           catTitulo.textContent = categoriaAtual;
           catTitulo.style.gridColumn = "1 / -1";
           catTitulo.style.margin = "10px 0 0 0";
           catalogoEl.appendChild(catTitulo);
         }
 
+        const bloqueado = !maiorDeIdade && !ehSuco(p);
         const card = document.createElement("div");
         card.className = "produto-card";
         card.innerHTML = `
           <img src="${p.imagem_url || IMAGEM_PADRAO}" alt="${p.nome || 'Produto'}" onerror="this.onerror=null; this.src='${IMAGEM_PADRAO}';">
           <div class="produto-nome">${p.nome || 'Sem nome'}</div>
           <div class="produto-preco">R$ ${Number(p.preco || 0).toFixed(2).replace('.', ',')}</div>
-          <button class="btn-add" type="button" data-nome="${p.nome || 'Produto'}" ${!sessaoId ? 'disabled' : ''}>Adicionar ao pedido</button>
+          <button
+            class="btn-add"
+            type="button"
+            data-nome="${p.nome || 'Produto'}"
+            ${bloqueado ? "disabled" : ""}
+          >${bloqueado ? "Bloqueado (+18)" : "Adicionar ao pedido"}</button>
         `;
         catalogoEl.appendChild(card);
       });
-
-      toggleBotoesCatalogo();
     }
-
-    function toggleBotoesCatalogo() {
-      const botoes = catalogoEl.querySelectorAll('.btn-add');
-      botoes.forEach(btn => {
-        btn.disabled = !sessaoId;
-      });
-    }
-
-    document.getElementById("btnIniciar").addEventListener("click", async () => {
-      const nome = nomeInput.value.trim();
-      if (!nome) return;
-
-      nomeAtual = nome;
-      sessaoId = "sess_" + Date.now();
-      statusSessao.textContent = `Ativo: ${nomeAtual} (sessão ${sessaoId})`;
-      painelLog.textContent = "";
-
-      toggleBotoesCatalogo();
-      await enviarEvento("Iniciou pedido");
-
-      clearInterval(timerAtualizacao);
-      timerAtualizacao = setInterval(buscarHistorico, 3000);
-    });
 
     catalogoEl.addEventListener("click", (e) => {
-      if (e.target && e.target.classList.contains("btn-add")) {
-        if (!sessaoId) {
-          statusSessao.textContent = "Digite um nome e clique em Iniciar pedido primeiro.";
-          return;
-        }
+      if (e.target && e.target.classList.contains("btn-add") && !e.target.disabled) {
         const nomeProduto = e.target.dataset.nome;
         enviarEvento("Adicionou bebida", nomeProduto);
       }
     });
 
-    carregarProdutos();
+    // Inicia na tela do codigo com o carrossel ativo
+    mostrarTela("inicio");
   </script>
 </body>
 </html>
