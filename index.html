@@ -198,7 +198,7 @@
     const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
     const SUPABASE_ANON_KEY = "SUA_ANON_KEY_AQUI";
 
-    // Banner 1 atualizado com link RAW do GitHub + fallback para o blob
+    // Banners atualizados com links RAW do GitHub + fallback para ?raw=true
     const BANNERS = [
       {
         raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg',
@@ -206,13 +206,13 @@
         label: 'banner 1'
       },
       {
-        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/banner2.jpg',
-        fallback: '',
+        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg',
+        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg?raw=true',
         label: 'banner 2'
       },
       {
-        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/banner3.jpg',
-        fallback: '',
+        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg',
+        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/DIRET%C3%93RIOS.jpg?raw=true',
         label: 'banner 3'
       }
     ];
