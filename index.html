@@ -5,777 +5,523 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adega - Balcao de Pedidos</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 960px;
-      margin: 20px auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      background: #f4f4f9;
-      color: #222;
-    }
-    input, button {
-      padding: 10px;
-      box-sizing: border-box;
-      font-size: 15px;
-    }
-    h2, h3, h4 { margin: 0; }
-    .oculto { display: none !important; }
-
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
+    .container { max-width: 520px; margin: 0 auto; }
     .card {
-      border: 1px solid #ccc;
-      padding: 16px;
-      background: #fff;
-      border-radius: 8px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
-    .linha {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      align-items: center;
-    }
-
-    #btnEntrar {
-      background: #28a745;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      padding: 10px 18px;
-      font-weight: bold;
-    }
-    #btnConfig {
-      background: #343a40;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      padding: 10px 16px;
+    h1 { font-size: 22px; margin: 0 0 14px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+    input, select {
       width: 100%;
-    }
-    #btnVoltarInicio, #btnSair {
-      background: #6c757d;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      padding: 8px 14px;
-    }
-    #btnCadastrar {
-      background: #007bff;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .badge {
-      font-weight: bold;
-      margin-top: 10px;
-      color: #007bff;
-    }
-    .erro-msg {
-      color: #c00;
-      font-weight: bold;
-      margin-top: 8px;
-    }
-    .ok-msg {
-      color: #1e7e34;
-      font-weight: bold;
-      margin-top: 8px;
-    }
-
-    /* Carrossel de propagandas */
-    #carrossel-propagandas {
-      background: #fff;
-      border: 1px solid #ccc;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
-      padding: 12px;
-      overflow: hidden;
+      font-size: 16px;
+      margin-bottom: 10px;
     }
-    .carrossel-topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 13px;
-      color: #555;
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row input { margin-bottom: 0; text-align: center; letter-spacing: 6px; font-weight: bold; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 15px;
       font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #1f2937;
     }
-    .carrossel-janela {
+    button.green { background: #16a34a; }
+    button.gray { background: #4b5563; }
+    button.red { background: #dc2626; }
+    button.full { width: 100%; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .carousel-top { display: flex; justify-content: space-between; font-size: 13px; color: #4b5563; margin-bottom: 8px; }
+    .carousel-box {
       position: relative;
-      width: 100%;
-      height: 220px;
-      background: #111;
-      border-radius: 6px;
+      background: #0b0f17;
+      border-radius: 10px;
       overflow: hidden;
+      min-height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .carrossel-janela img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .carrossel-erro {
-      display: none;
-      color: #fff;
-      font-size: 13px;
-      text-align: center;
-      padding: 14px;
-    }
-    .carrossel-erro.ativo { display: block; }
-    .carrossel-controles {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      gap: 8px;
-    }
-    .carrossel-btn {
-      background: #222;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 8px 14px;
-      cursor: pointer;
-    }
-    .carrossel-dots {
-      display: flex;
-      gap: 6px;
-      justify-content: center;
-      flex: 1;
-    }
-    .carrossel-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: none;
-      background: #ccc;
-      cursor: pointer;
-      padding: 0;
-    }
-    .carrossel-dot.ativo { background: #007bff; }
+    .carousel-box img { width: 100%; height: auto; max-height: 300px; object-fit: cover; display: block; }
+    .banner-fallback { color: #f9fafb; padding: 20px; text-align: center; font-size: 14px; }
+    .carousel-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+    .dot.active { background: #2563eb; }
 
-    /* Lista de usuarios */
-    .lista-usuarios {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .usuario-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 10px;
-      border: 1px solid #eee;
-      border-radius: 6px;
-      background: #fafafa;
-      font-size: 14px;
-    }
-    .btn-remover {
-      background: #dc3545;
-      color: #fff;
-      border: none;
-      border-radius: 4px;
-      padding: 6px 10px;
-      cursor: pointer;
+    .badge-ok { color: #15803d; font-weight: bold; margin: 6px 0 12px; }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 12px;
       font-size: 13px;
+      word-break: break-word;
+      margin-bottom: 12px;
     }
-
-    /* Area logada */
-    .topo-logado {
+    .product-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 10px;
     }
-    .conteudo-principal {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      margin-top: 14px;
-    }
-    .coluna-catalogo {
-      flex: 2;
-      min-width: 280px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    #catalogo-produtos {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-      align-items: start;
-    }
-    .produto-card {
-      border: 1px solid #eee;
+    .product-meta { font-size: 12px; color: #6b7280; }
+    .history-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
       padding: 12px;
-      text-align: center;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      border-radius: 6px;
-    }
-    .produto-card img {
-      max-width: 100%;
-      height: 150px;
-      object-fit: contain;
-      border-radius: 4px;
-      background: #f9f9f9;
-    }
-    .produto-nome { font-weight: bold; font-size: 1.05em; }
-    .produto-preco { color: #28a745; font-size: 1.15em; font-weight: bold; }
-    .btn-add {
-      cursor: pointer;
-      background-color: #007bff;
-      color: white;
-      border: none;
-      width: 100%;
-      border-radius: 4px;
-      font-weight: bold;
-    }
-    .btn-add:hover { background-color: #0056b3; }
-    .btn-add:disabled {
-      background-color: #ccc;
-      color: #555;
-      cursor: not-allowed;
-    }
-
-    #painel-log {
-      flex: 1;
-      min-width: 260px;
-      border: 1px solid #ccc;
-      padding: 12px;
-      min-height: 240px;
-      background: #fff;
-      white-space: pre-wrap;
+      min-height: 120px;
+      max-height: 240px;
+      overflow-y: auto;
       font-size: 13px;
-      border-radius: 6px;
+      background: #fafafa;
     }
-    .loading {
-      text-align: center;
-      color: #666;
-      grid-column: 1 / -1;
-      padding: 20px;
-      background: #fff;
-      border-radius: 6px;
-      border: 1px solid #eee;
+    .history-line { margin-bottom: 6px; }
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      padding: 8px 0;
+      font-size: 14px;
     }
-    .erro-db {
-      color: #c00;
-      font-size: 0.95em;
-      background: #ffeaea;
-      border: 1px solid #f5c2c2;
-    }
+    .hidden { display: none; }
+    .hint { font-size: 12px; color: #6b7280; margin-top: -4px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>Adega - Balcao de Pedidos</h1>
 
-  <h2>Adega - Balcao de Pedidos</h2>
-
-  <!-- TELA 1: INICIO (CODIGO DE 4 DIGITOS + BANNER + CONFIGURACOES) -->
-  <section id="tela-inicio" class="card">
-    <label for="codigoAcesso"><strong>Insira seu codigo</strong> (4 digitos)</label>
-    <div class="linha">
-      <input
-        id="codigoAcesso"
-        type="text"
-        inputmode="numeric"
-        maxlength="4"
-        placeholder="0000"
-        style="flex: 1; max-width: 180px; text-align: center; font-size: 20px; letter-spacing: 6px;"
-      />
-      <button id="btnEntrar" type="button">Entrar</button>
-    </div>
-    <div id="msgInicio" class="erro-msg"></div>
-
-    <div style="margin-top: 18px;" id="carrossel-propagandas" aria-label="Propagandas">
-      <div class="carrossel-topo">
-        <span>Publicidade</span>
-        <span id="carrossel-contador">1 / 3</span>
-      </div>
-      <div class="carrossel-janela">
-        <img id="carrossel-img" src="" alt="Propaganda da Radio Rede Dakota" />
-        <div id="carrossel-erro" class="carrossel-erro"></div>
-      </div>
-      <div class="carrossel-controles">
-        <button type="button" class="carrossel-btn" id="btnPrevBanner">Anterior</button>
-        <div class="carrossel-dots" id="carrossel-dots"></div>
-        <button type="button" class="carrossel-btn" id="btnNextBanner">Proxima</button>
-      </div>
-    </div>
-
-    <div style="margin-top: 16px;">
-      <button id="btnConfig" type="button">Configuracoes</button>
-    </div>
-  </section>
-
-  <!-- TELA 2: CONFIGURACOES (CADASTRAR USUARIO) -->
-  <section id="tela-config" class="card oculto">
-    <div class="topo-logado">
-      <h3>Configuracoes - Cadastrar Usuario</h3>
-      <button id="btnVoltarInicio" type="button">Voltar</button>
-    </div>
-
-    <div class="linha" style="margin-top: 14px;">
-      <input
-        id="cadCodigo"
-        type="text"
-        inputmode="numeric"
-        maxlength="4"
-        placeholder="Codigo (4 digitos)"
-        style="flex: 1; min-width: 140px;"
-      />
-      <input
-        id="cadNome"
-        type="text"
-        placeholder="Nome do usuario"
-        style="flex: 2; min-width: 180px;"
-      />
-      <input
-        id="cadIdade"
-        type="number"
-        min="1"
-        max="120"
-        placeholder="Idade"
-        style="flex: 1; min-width: 90px;"
-      />
-      <button id="btnCadastrar" type="button">Salvar</button>
-    </div>
-    <div id="msgConfig"></div>
-
-    <h4 style="margin-top: 18px;">Usuarios cadastrados</h4>
-    <div id="listaUsuarios" class="lista-usuarios"></div>
-  </section>
-
-  <!-- TELA 3: SISTEMA LIBERADO APOS CODIGO -->
-  <section id="tela-app" class="oculto">
-    <div class="card">
-      <div class="topo-logado">
-        <div>
-          <h3 id="tituloBemVindo">Bem-vindo!</h3>
-          <div id="statusIdade" class="badge"></div>
-        </div>
-        <button id="btnSair" type="button">Sair / Trocar codigo</button>
-      </div>
-    </div>
-
-    <div class="conteudo-principal">
-      <div class="coluna-catalogo">
-        <div id="catalogo-produtos">
-          <div class="loading">Carregando cardapio...</div>
+    <!-- TELA 1: LOGIN -->
+    <section id="screen-login">
+      <div class="card">
+        <label for="codigo-input">Insira seu codigo (4 digitos)</label>
+        <div class="row">
+          <input id="codigo-input" type="tel" inputmode="numeric" maxlength="4" placeholder="0000" />
+          <button id="btn-entrar" class="green" type="button">Entrar</button>
         </div>
       </div>
 
-      <div style="flex: 1; min-width: 260px;">
-        <h3>Historico em tempo real</h3>
-        <div id="painel-log">Aguardando pedidos...</div>
+      <div class="card">
+        <div class="carousel-top">
+          <span>Publicidade</span>
+          <span id="carousel-counter">1 / 3</span>
+        </div>
+        <div class="carousel-box" id="carousel-box">
+          <img id="carousel-img" alt="Banner publicitario" />
+          <div id="carousel-fallback" class="banner-fallback hidden"></div>
+        </div>
+        <div class="carousel-nav">
+          <button id="btn-prev" class="gray" type="button">Anterior</button>
+          <div class="dots" id="carousel-dots"></div>
+          <button id="btn-next" type="button">Proxima</button>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <button id="btn-open-config" class="gray full" type="button">Configuracoes</button>
+    </section>
+
+    <!-- TELA 2: CONFIGURACOES -->
+    <section id="screen-config" class="hidden">
+      <div class="card">
+        <h2>Usuarios (Codigo, Nome e Idade)</h2>
+        <label for="cfg-codigo">Codigo (4 digitos)</label>
+        <input id="cfg-codigo" type="tel" inputmode="numeric" maxlength="4" placeholder="Ex.: 1234" />
+
+        <label for="cfg-nome">Nome</label>
+        <input id="cfg-nome" type="text" placeholder="Ex.: Edson" />
+
+        <label for="cfg-idade">Idade</label>
+        <input id="cfg-idade" type="number" min="1" max="120" placeholder="Ex.: 26" />
+
+        <button id="btn-save-user" class="green full" type="button">Salvar usuario</button>
+        <div id="users-list" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Controle da Plaquinha (ESP-12E)</h2>
+        <label for="esp-ip">IP local da plaquinha</label>
+        <input id="esp-ip" type="text" placeholder="192.168.4.1" />
+        <div class="hint">No modo AP da rede Adega-ESP, o IP padrao e 192.168.4.1.</div>
+        <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+          <input id="esp-enabled" type="checkbox" style="width:auto; margin:0;" />
+          Acionar rele ao confirmar pedido (HTTP local)
+        </label>
+      </div>
+
+      <button id="btn-back-login" class="gray full" type="button">Voltar para o inicio</button>
+    </section>
+
+    <!-- TELA 3: CARDAPIO -->
+    <section id="screen-menu" class="hidden">
+      <div class="card">
+        <h2 id="welcome-title">Bem-vindo</h2>
+        <div id="age-status" class="badge-ok"></div>
+        <button id="btn-logout" class="gray" type="button">Sair / Trocar codigo</button>
+      </div>
+
+      <div id="error-box" class="error-box hidden"></div>
+
+      <div class="card">
+        <h2>Produtos disponiveis</h2>
+        <div id="products-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Historico em tempo real</h2>
+        <div id="history-box" class="history-box"></div>
+      </div>
+    </section>
+  </div>
 
   <script>
-    const SUPABASE_URL = "https://krloiruhtkgncvrrkyln.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtybG9pcnVodGtnbmN2cnJreWxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0OTM4NTcsImV4cCI6MjExNDA2OTg1N30.fU7BgITRiw-q3NSTPiStIG1IQZSo0qTwJkpfQWBbmCU";
-    const TABELA_LOG = "Eventos_Adega";
-    const TABELA_PRODUTOS = "Produtos_Adega";
-    const STORAGE_USUARIOS = "adega_usuarios_v1";
+    // AJUSTE AQUI SE NECESSARIO: URL e anon key do seu projeto Supabase
+    const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+    const SUPABASE_ANON_KEY = "SUA_ANON_KEY_AQUI";
 
-    const BANNERS_PROPAGANDA = [
+    // Banner 1 atualizado com link RAW do GitHub + fallback para o blob
+    const BANNERS = [
       {
-        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAKOTA.jpg",
-        alt: "Voce ja escutou a Radio Rede Dakota"
+        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg',
+        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg?raw=true',
+        label: 'banner 1'
       },
       {
-        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg",
-        alt: "Nas OTTs para todo o Brasil e nos provedores regionais"
+        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/banner2.jpg',
+        fallback: '',
+        label: 'banner 2'
       },
       {
-        src: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg",
-        alt: "Diretorios da Radio Rede Dakota"
+        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/banner3.jpg',
+        fallback: '',
+        label: 'banner 3'
       }
     ];
 
-    const IMAGEM_PADRAO = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Crect width='100%25' height='100%25' fill='%23eeeeee'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23999999' font-family='Arial' font-size='14'%3ESem Imagem%3C/text%3E%3C/svg%3E";
+    const STORAGE_USERS_KEY = "adega_users_v1";
+    const STORAGE_ESP_KEY = "adega_esp_v1";
 
-    let usuarioAtual = null;
-    let sessaoId = "";
-    let timerAtualizacao = null;
-    let indiceBanner = 0;
-    let timerCarrossel = null;
+    let bannerIndex = 0;
+    let currentUser = null;
+    let historyItems = [];
 
-    const telaInicio = document.getElementById("tela-inicio");
-    const telaConfig = document.getElementById("tela-config");
-    const telaApp = document.getElementById("tela-app");
+    const $ = (id) => document.getElementById(id);
 
-    const codigoAcesso = document.getElementById("codigoAcesso");
-    const msgInicio = document.getElementById("msgInicio");
-    const cadCodigo = document.getElementById("cadCodigo");
-    const cadNome = document.getElementById("cadNome");
-    const cadIdade = document.getElementById("cadIdade");
-    const msgConfig = document.getElementById("msgConfig");
-    const listaUsuariosEl = document.getElementById("listaUsuarios");
-
-    const tituloBemVindo = document.getElementById("tituloBemVindo");
-    const statusIdade = document.getElementById("statusIdade");
-    const catalogoEl = document.getElementById("catalogo-produtos");
-    const painelLog = document.getElementById("painel-log");
-
-    const carrosselImg = document.getElementById("carrossel-img");
-    const carrosselErro = document.getElementById("carrossel-erro");
-    const carrosselContador = document.getElementById("carrossel-contador");
-    const carrosselDots = document.getElementById("carrossel-dots");
-
-    function carregarUsuarios() {
+    function loadUsers() {
       try {
-        const bruto = localStorage.getItem(STORAGE_USUARIOS);
-        if (bruto) {
-          const parsed = JSON.parse(bruto);
-          if (Array.isArray(parsed)) return parsed;
-        }
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch (_) {}
-      // Pre-cadastro padrao (pode editar ou remover em Configuracoes)
-      const padrao = [{ codigo: "1234", nome: "Edson", idade: 26 }];
-      salvarUsuarios(padrao);
-      return padrao;
+      const defaults = [{ codigo: "1234", nome: "Edson", idade: 26 }];
+      saveUsers(defaults);
+      return defaults;
     }
 
-    function salvarUsuarios(lista) {
-      localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(lista));
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
     }
 
-    function renderizarListaUsuarios() {
-      const lista = carregarUsuarios();
-      listaUsuariosEl.innerHTML = "";
-      if (!lista.length) {
-        listaUsuariosEl.innerHTML = '<div style="color:#666; font-size:14px;">Nenhum usuario cadastrado ainda.</div>';
-        return;
-      }
-
-      lista.forEach((u) => {
-        const item = document.createElement("div");
-        item.className = "usuario-item";
-        const liberado = Number(u.idade) > 17 ? "Alcool + Suco" : "Apenas Suco";
-        item.innerHTML = `
-          <div>
-            <strong>${u.codigo}</strong> - ${u.nome} (${u.idade} anos)
-            <span style="color:#555;">[${liberado}]</span>
-          </div>
-          <button type="button" class="btn-remover" data-codigo="${u.codigo}">Remover</button>
-        `;
-        listaUsuariosEl.appendChild(item);
-      });
-    }
-
-    function mostrarTela(qual) {
-      telaInicio.classList.toggle("oculto", qual !== "inicio");
-      telaConfig.classList.toggle("oculto", qual !== "config");
-      telaApp.classList.toggle("oculto", qual !== "app");
-
-      if (qual === "inicio") {
-        codigoAcesso.value = "";
-        msgInicio.textContent = "";
-        iniciarCarrossel();
-      } else {
-        clearInterval(timerCarrossel);
-      }
-
-      if (qual === "config") {
-        msgConfig.textContent = "";
-        renderizarListaUsuarios();
-      }
-    }
-
-    // Carrossel
-    function montarDotsCarrossel() {
-      carrosselDots.innerHTML = "";
-      BANNERS_PROPAGANDA.forEach((_, idx) => {
-        const dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "carrossel-dot" + (idx === indiceBanner ? " ativo" : "");
-        dot.setAttribute("aria-label", `Propaganda ${idx + 1}`);
-        dot.addEventListener("click", () => mostrarBanner(idx));
-        carrosselDots.appendChild(dot);
-      });
-    }
-
-    function mostrarBanner(idx) {
-      const total = BANNERS_PROPAGANDA.length;
-      if (!total) return;
-      indiceBanner = ((idx % total) + total) % total;
-      const item = BANNERS_PROPAGANDA[indiceBanner];
-
-      carrosselErro.classList.remove("ativo");
-      carrosselErro.textContent = "";
-      carrosselImg.style.display = "block";
-      carrosselImg.alt = item.alt;
-
-      carrosselImg.onload = () => {
-        carrosselErro.classList.remove("ativo");
-        carrosselImg.style.display = "block";
-      };
-      carrosselImg.onerror = () => {
-        carrosselImg.style.display = "none";
-        carrosselErro.classList.add("ativo");
-        carrosselErro.textContent = `Nao foi possivel carregar o banner ${indiceBanner + 1} no GitHub.`;
-      };
-
-      carrosselImg.src = item.src;
-      carrosselContador.textContent = `${indiceBanner + 1} / ${total}`;
-      montarDotsCarrossel();
-    }
-
-    function iniciarCarrossel() {
-      clearInterval(timerCarrossel);
-      mostrarBanner(0);
-      timerCarrossel = setInterval(() => mostrarBanner(indiceBanner + 1), 5000);
-    }
-
-    document.getElementById("btnPrevBanner").addEventListener("click", () => mostrarBanner(indiceBanner - 1));
-    document.getElementById("btnNextBanner").addEventListener("click", () => mostrarBanner(indiceBanner + 1));
-
-    // Apenas numeros no campo de codigo
-    function somenteDigitos(el) {
-      el.value = el.value.replace(/\D/g, "").slice(0, 4);
-    }
-    codigoAcesso.addEventListener("input", () => somenteDigitos(codigoAcesso));
-    cadCodigo.addEventListener("input", () => somenteDigitos(cadCodigo));
-
-    // Navegacao
-    document.getElementById("btnConfig").addEventListener("click", () => mostrarTela("config"));
-    document.getElementById("btnVoltarInicio").addEventListener("click", () => mostrarTela("inicio"));
-
-    document.getElementById("btnSair").addEventListener("click", () => {
-      usuarioAtual = null;
-      sessaoId = "";
-      clearInterval(timerAtualizacao);
-      mostrarTela("inicio");
-    });
-
-    // Cadastro de usuario
-    document.getElementById("btnCadastrar").addEventListener("click", () => {
-      const codigo = cadCodigo.value.trim();
-      const nome = cadNome.value.trim();
-      const idade = Number(cadIdade.value);
-
-      if (codigo.length !== 4) {
-        msgConfig.className = "erro-msg";
-        msgConfig.textContent = "O codigo precisa ter exatamente 4 digitos.";
-        return;
-      }
-      if (!nome) {
-        msgConfig.className = "erro-msg";
-        msgConfig.textContent = "Digite o nome do usuario.";
-        return;
-      }
-      if (!Number.isFinite(idade) || idade < 1 || idade > 120) {
-        msgConfig.className = "erro-msg";
-        msgConfig.textContent = "Digite uma idade valida.";
-        return;
-      }
-
-      const lista = carregarUsuarios();
-      const existenteIdx = lista.findIndex(u => u.codigo === codigo);
-      if (existenteIdx >= 0) {
-        lista[existenteIdx] = { codigo, nome, idade };
-      } else {
-        lista.push({ codigo, nome, idade });
-      }
-      salvarUsuarios(lista);
-
-      cadCodigo.value = "";
-      cadNome.value = "";
-      cadIdade.value = "";
-      msgConfig.className = "ok-msg";
-      msgConfig.textContent = `Usuario ${nome} (codigo ${codigo}) salvo com sucesso!`;
-      renderizarListaUsuarios();
-    });
-
-    listaUsuariosEl.addEventListener("click", (e) => {
-      if (e.target && e.target.classList.contains("btn-remover")) {
-        const codigo = e.target.dataset.codigo;
-        const novaLista = carregarUsuarios().filter(u => u.codigo !== codigo);
-        salvarUsuarios(novaLista);
-        renderizarListaUsuarios();
-      }
-    });
-
-    // Login com codigo de 4 digitos
-    async function entrarComCodigo() {
-      const codigo = codigoAcesso.value.trim();
-      if (codigo.length !== 4) {
-        msgInicio.textContent = "Digite um codigo de 4 digitos.";
-        return;
-      }
-
-      const lista = carregarUsuarios();
-      const encontrado = lista.find(u => u.codigo === codigo);
-      if (!encontrado) {
-        msgInicio.textContent = "Codigo nao cadastrado. Va em Configuracoes para cadastrar.";
-        return;
-      }
-
-      usuarioAtual = encontrado;
-      sessaoId = "sess_" + Date.now();
-      tituloBemVindo.textContent = `Bem-vindo, ${usuarioAtual.nome}`;
-
-      if (Number(usuarioAtual.idade) > 17) {
-        statusIdade.textContent = `${usuarioAtual.idade} anos - Bebidas com alcool e suco liberados.`;
-        statusIdade.style.color = "#1e7e34";
-      } else {
-        statusIdade.textContent = `${usuarioAtual.idade} anos - Somente suco liberado (alcool bloqueado).`;
-        statusIdade.style.color = "#c00";
-      }
-
-      painelLog.textContent = "";
-      mostrarTela("app");
-      await enviarEvento("Entrou com codigo", usuarioAtual.codigo);
-      await carregarProdutos();
-
-      clearInterval(timerAtualizacao);
-      timerAtualizacao = setInterval(buscarHistorico, 3000);
-    }
-
-    document.getElementById("btnEntrar").addEventListener("click", entrarComCodigo);
-    codigoAcesso.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") entrarComCodigo();
-    });
-
-    // Verifica se o produto eh suco (liberado para menores de 18)
-    function ehSuco(produto) {
-      const texto = `${produto.categoria || ""} ${produto.nome || ""}`.toLowerCase();
-      return texto.includes("suco");
-    }
-
-    // Supabase: logs e produtos
-    async function enviarEvento(acao, detalhe = "") {
-      if (!sessaoId || !usuarioAtual) return;
-
-      const registroLocal = `[${new Date().toLocaleTimeString()}] ${usuarioAtual.nome}: ${acao}${detalhe ? " - " + detalhe : ""}`;
-      painelLog.textContent = registroLocal + "\n" + painelLog.textContent;
-
+    function loadEspConfig() {
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/${TABELA_LOG}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({
-            sessao_id: sessaoId,
-            nome: usuarioAtual.nome,
-            acao,
-            detalhe
-          })
-        });
-      } catch (e) {
-        painelLog.textContent = `Aviso: ${e.message}\n` + painelLog.textContent;
-      }
-    }
-
-    async function buscarHistorico() {
-      if (!sessaoId) return;
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/${TABELA_LOG}?sessao_id=eq.${encodeURIComponent(sessaoId)}&order=id.desc&limit=15`,
-          { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }
-        );
-        if (!res.ok) return;
-        const linhas = await res.json();
-        if (Array.isArray(linhas) && linhas.length) {
-          painelLog.textContent = linhas
-            .map(l => {
-              const hora = l.criado_em ? new Date(l.criado_em).toLocaleTimeString() : new Date().toLocaleTimeString();
-              return `[${hora}] ${l.nome} - ${l.acao}${l.detalhe ? " - " + l.detalhe : ""}`;
-            })
-            .join("\n");
-        }
+        const raw = localStorage.getItem(STORAGE_ESP_KEY);
+        if (raw) return JSON.parse(raw);
       } catch (_) {}
+      return { ip: "192.168.4.1", enabled: false };
     }
 
-    async function carregarProdutos() {
-      catalogoEl.innerHTML = '<div class="loading">Carregando cardapio...</div>';
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/${TABELA_PRODUTOS}?select=*&order=categoria.asc,nome.asc`,
-          { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` } }
-        );
+    function saveEspConfig(cfg) {
+      localStorage.setItem(STORAGE_ESP_KEY, JSON.stringify(cfg));
+    }
 
-        if (!res.ok) {
-          const textoErro = await res.text();
-          catalogoEl.innerHTML = `<div class="loading erro-db">Erro ${res.status} ao carregar produtos:<br>${textoErro || res.statusText}</div>`;
+    function addHistory(text) {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      historyItems.unshift(`[${hh}:${mm}:${ss}] ${text}`);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const box = $("history-box");
+      if (!historyItems.length) {
+        box.innerHTML = '<div class="history-line">Nenhum evento ainda.</div>';
+        return;
+      }
+      box.innerHTML = historyItems.map((line) => `<div class="history-line">${escapeHtml(line)}</div>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showScreen(name) {
+      $("screen-login").classList.toggle("hidden", name !== "login");
+      $("screen-config").classList.toggle("hidden", name !== "config");
+      $("screen-menu").classList.toggle("hidden", name !== "menu");
+    }
+
+    function renderCarousel() {
+      const item = BANNERS[bannerIndex];
+      const img = $("carousel-img");
+      const fb = $("carousel-fallback");
+
+      $("carousel-counter").textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
+
+      const dots = $("carousel-dots");
+      dots.innerHTML = BANNERS.map((_, i) =>
+        `<span class="dot ${i === bannerIndex ? "active" : ""}"></span>`
+      ).join("");
+
+      fb.classList.add("hidden");
+      img.style.display = "block";
+      img.dataset.triedFallback = "0";
+
+      img.onerror = () => {
+        if (img.dataset.triedFallback === "0" && item.fallback) {
+          img.dataset.triedFallback = "1";
+          img.src = item.fallback;
           return;
         }
+        img.style.display = "none";
+        fb.textContent = `Nao foi possivel carregar o ${item.label} no GitHub.`;
+        fb.classList.remove("hidden");
+      };
 
-        const produtos = await res.json();
-        renderizarCatalogo(produtos);
-      } catch (err) {
-        catalogoEl.innerHTML = `<div class="loading erro-db">Falha de rede: ${err.message}</div>`;
-      }
+      img.src = item.raw;
     }
 
-    function renderizarCatalogo(produtos) {
-      catalogoEl.innerHTML = "";
-      if (!Array.isArray(produtos) || !produtos.length) {
-        catalogoEl.innerHTML = '<div class="loading">Nenhum produto cadastrado no momento.</div>';
-        return;
-      }
+    function renderUsersList() {
+      const users = loadUsers();
+      const wrap = $("users-list");
+      wrap.innerHTML = users.map((u) => `
+        <div class="user-row">
+          <div><strong>${escapeHtml(u.codigo)}</strong> - ${escapeHtml(u.nome)} (${Number(u.idade)} anos)</div>
+          <button class="red" type="button" data-del="${escapeHtml(u.codigo)}">Excluir</button>
+        </div>
+      `).join("");
 
-      const maiorDeIdade = usuarioAtual && Number(usuarioAtual.idade) > 17;
-      let categoriaAtual = "";
-
-      produtos.forEach(p => {
-        if (p.categoria && p.categoria !== categoriaAtual) {
-          categoriaAtual = p.categoria;
-          const catTitulo = document.createElement("h4");
-          catTitulo.textContent = categoriaAtual;
-          catTitulo.style.gridColumn = "1 / -1";
-          catTitulo.style.margin = "10px 0 0 0";
-          catalogoEl.appendChild(catTitulo);
-        }
-
-        const bloqueado = !maiorDeIdade && !ehSuco(p);
-        const card = document.createElement("div");
-        card.className = "produto-card";
-        card.innerHTML = `
-          <img src="${p.imagem_url || IMAGEM_PADRAO}" alt="${p.nome || 'Produto'}" onerror="this.onerror=null; this.src='${IMAGEM_PADRAO}';">
-          <div class="produto-nome">${p.nome || 'Sem nome'}</div>
-          <div class="produto-preco">R$ ${Number(p.preco || 0).toFixed(2).replace('.', ',')}</div>
-          <button
-            class="btn-add"
-            type="button"
-            data-nome="${p.nome || 'Produto'}"
-            ${bloqueado ? "disabled" : ""}
-          >${bloqueado ? "Bloqueado (+18)" : "Adicionar ao pedido"}</button>
-        `;
-        catalogoEl.appendChild(card);
+      wrap.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.getAttribute("data-del");
+          const next = loadUsers().filter((u) => u.codigo !== code);
+          saveUsers(next);
+          renderUsersList();
+        });
       });
     }
 
-    catalogoEl.addEventListener("click", (e) => {
-      if (e.target && e.target.classList.contains("btn-add") && !e.target.disabled) {
-        const nomeProduto = e.target.dataset.nome;
-        enviarEvento("Adicionou bebida", nomeProduto);
+    async function fetchProductsFromSupabase() {
+      const candidates = ["produtos_adega", "Produtos_Adega"];
+      let lastErrorText = "";
+
+      for (const table of candidates) {
+        const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?select=*`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        const text = await res.text();
+        if (res.ok) {
+          return JSON.parse(text);
+        }
+        lastErrorText = `Erro ${res.status} ao carregar produtos: ${text}`;
+        if (!text.includes("PGRST205")) {
+          throw new Error(lastErrorText);
+        }
       }
+      throw new Error(lastErrorText);
+    }
+
+    function isAlcoholic(product) {
+      const cat = String(product.categoria || product.tipo || "").toLowerCase();
+      if (typeof product.alcool === "boolean") return product.alcool;
+      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado");
+    }
+
+    async function triggerRelay(canal) {
+      const cfg = loadEspConfig();
+      if (!cfg.enabled || !cfg.ip) return;
+      const ch = Number(canal) || 1;
+      const base = cfg.ip.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      const url = `http://${base}/rele?canal=${ch}&estado=1`;
+
+      try {
+        await fetch(url, { mode: "no-cors" });
+        addHistory(`Comando enviado ao ESP (${base}) -> canal ${ch} LIGADO.`);
+        setTimeout(() => {
+          fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors" }).catch(() => {});
+        }, 2500);
+      } catch (_) {
+        addHistory(`Falha ao contatar ESP em ${base}.`);
+      }
+    }
+
+    function renderProducts(products) {
+      const wrap = $("products-list");
+      const isAdult = Number(currentUser.idade) >= 18;
+
+      const allowed = products.filter((p) => {
+        if (isAdult) return true;
+        return !isAlcoholic(p);
+      });
+
+      if (!allowed.length) {
+        wrap.innerHTML = "<p>Nenhum produto liberado para este perfil.</p>";
+        return;
+      }
+
+      wrap.innerHTML = allowed.map((p, idx) => {
+        const name = p.nome || p.produto || `Item ${idx + 1}`;
+        const cat = p.categoria || (isAlcoholic(p) ? "Alcoolica" : "Suco");
+        const canal = p.canal || p.rele || (idx % 4) + 1;
+        return `
+          <div class="product-item">
+            <div>
+              <div><strong>${escapeHtml(name)}</strong></div>
+              <div class="product-meta">${escapeHtml(cat)} • Canal ${escapeHtml(canal)}</div>
+            </div>
+            <button class="green" type="button" data-name="${escapeHtml(name)}" data-canal="${escapeHtml(canal)}">
+              Pedir
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("button[data-name]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const name = btn.getAttribute("data-name");
+          const canal = btn.getAttribute("data-canal");
+          addHistory(`${currentUser.nome}: pediu ${name} (canal ${canal}).`);
+          await triggerRelay(canal);
+        });
+      });
+    }
+
+    async function handleLogin() {
+      const code = $("codigo-input").value.trim();
+      const users = loadUsers();
+      const found = users.find((u) => u.codigo === code);
+
+      if (!found) {
+        alert("Codigo nao encontrado. Cadastre em Configuracoes.");
+        return;
+      }
+
+      currentUser = found;
+      historyItems = [];
+      $("error-box").classList.add("hidden");
+      $("products-list").innerHTML = "Carregando produtos...";
+      $("welcome-title").textContent = `Bem-vindo, ${found.nome}`;
+
+      const isAdult = Number(found.idade) >= 18;
+      $("age-status").textContent = isAdult
+        ? `${found.idade} anos - Bebidas com alcool e suco liberados.`
+        : `${found.idade} anos - Apenas sucos liberados.`;
+
+      showScreen("menu");
+      addHistory(`${found.nome}: Entrou com codigo - ${found.codigo}`);
+
+      try {
+        const products = await fetchProductsFromSupabase();
+        renderProducts(products);
+      } catch (err) {
+        $("error-box").textContent = err.message;
+        $("error-box").classList.remove("hidden");
+        $("products-list").innerHTML = "";
+      }
+    }
+
+    // Eventos
+    $("btn-entrar").addEventListener("click", handleLogin);
+    $("codigo-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleLogin();
     });
 
-    // Inicia na tela do codigo com o carrossel ativo
-    mostrarTela("inicio");
+    $("btn-prev").addEventListener("click", () => {
+      bannerIndex = (bannerIndex - 1 + BANNERS.length) % BANNERS.length;
+      renderCarousel();
+    });
+    $("btn-next").addEventListener("click", () => {
+      bannerIndex = (bannerIndex + 1) % BANNERS.length;
+      renderCarousel();
+    });
+
+    $("btn-open-config").addEventListener("click", () => {
+      const cfg = loadEspConfig();
+      $("esp-ip").value = cfg.ip || "192.168.4.1";
+      $("esp-enabled").checked = Boolean(cfg.enabled);
+      renderUsersList();
+      showScreen("config");
+    });
+
+    $("btn-save-user").addEventListener("click", () => {
+      const codigo = $("cfg-codigo").value.trim();
+      const nome = $("cfg-nome").value.trim();
+      const idade = Number($("cfg-idade").value);
+
+      if (!/^\d{4}$/.test(codigo) || !nome || !idade) {
+        alert("Preencha codigo de 4 digitos, nome e idade.");
+        return;
+      }
+
+      const users = loadUsers().filter((u) => u.codigo !== codigo);
+      users.push({ codigo, nome, idade });
+      saveUsers(users);
+
+      $("cfg-codigo").value = "";
+      $("cfg-nome").value = "";
+      $("cfg-idade").value = "";
+      renderUsersList();
+    });
+
+    $("esp-ip").addEventListener("change", () => {
+      const cfg = loadEspConfig();
+      cfg.ip = $("esp-ip").value.trim() || "192.168.4.1";
+      saveEspConfig(cfg);
+    });
+    $("esp-enabled").addEventListener("change", () => {
+      const cfg = loadEspConfig();
+      cfg.enabled = $("esp-enabled").checked;
+      saveEspConfig(cfg);
+    });
+
+    $("btn-back-login").addEventListener("click", () => showScreen("login"));
+    $("btn-logout").addEventListener("click", () => {
+      currentUser = null;
+      $("codigo-input").value = "";
+      showScreen("login");
+    });
+
+    // Inicializacao
+    loadUsers();
+    renderCarousel();
   </script>
 </body>
 </html>
