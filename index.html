@@ -3,51 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adega - Balcao de Pedidos</title>
+  <title>Adega Argolo - Bem-vindo</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
-    body { margin: 0; background: #f3f4f6; color: #111827; padding: 16px; }
-    .container { max-width: 520px; margin: 0 auto; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .container { max-width: 560px; margin: 0 auto; }
     .card {
-      background: #ffffff;
-      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
-    h1 { font-size: 22px; margin: 0 0 14px; }
-    h2 { font-size: 18px; margin: 0 0 10px; }
-    label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 6px; }
+    h1 { font-size: 24px; margin: 0 0 6px; text-align: center; color: #38bdf8; }
+    .subtitle { text-align: center; font-size: 14px; color: #cbd5e1; margin: 0 0 14px; }
+    h2 { font-size: 18px; margin: 0 0 10px; color: #f1f5f9; }
+    h3 { font-size: 15px; margin: 12px 0 8px; color: #93c5fd; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
     input, select {
       width: 100%;
       padding: 11px 12px;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
       border-radius: 8px;
-      font-size: 16px;
+      font-size: 15px;
       margin-bottom: 10px;
     }
     .row { display: flex; gap: 8px; align-items: center; }
-    .row input { margin-bottom: 0; text-align: center; letter-spacing: 6px; font-weight: bold; }
-    button {
+    .row input { flex: 1; margin-bottom: 0; text-align: center; letter-spacing: 6px; font-weight: bold; font-size: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    button, a.btn-link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
       border: none;
       border-radius: 8px;
-      padding: 11px 14px;
-      font-size: 15px;
+      padding: 11px 12px;
+      font-size: 14px;
       font-weight: bold;
       cursor: pointer;
       color: #fff;
-      background: #1f2937;
+      background: #334155;
     }
-    button.green { background: #16a34a; }
-    button.gray { background: #4b5563; }
+    button.green, a.green { background: #16a34a; }
+    button.blue, a.blue { background: #2563eb; }
+    button.purple, a.purple { background: #7c3aed; }
+    button.pink, a.pink { background: #db2777; }
+    button.gray { background: #475569; }
     button.red { background: #dc2626; }
-    button.full { width: 100%; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .full { width: 100%; }
 
-    .carousel-top { display: flex; justify-content: space-between; font-size: 13px; color: #4b5563; margin-bottom: 8px; }
+    .carousel-top { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
     .carousel-box {
       position: relative;
-      background: #0b0f17;
+      background: #020617;
       border-radius: 10px;
       overflow: hidden;
       min-height: 220px;
@@ -56,17 +68,26 @@
       justify-content: center;
     }
     .carousel-box img { width: 100%; height: auto; max-height: 300px; object-fit: cover; display: block; }
-    .banner-fallback { color: #f9fafb; padding: 20px; text-align: center; font-size: 14px; }
+    .banner-fallback { color: #f8fafc; padding: 20px; text-align: center; font-size: 14px; }
     .carousel-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
     .dots { display: flex; gap: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
-    .dot.active { background: #2563eb; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
+    .dot.active { background: #38bdf8; }
 
-    .badge-ok { color: #15803d; font-weight: bold; margin: 6px 0 12px; }
+    .badge-ok { color: #4ade80; font-weight: bold; margin: 6px 0 12px; font-size: 14px; }
+    .warn-box {
+      background: #451a03;
+      border: 1px solid #b45309;
+      color: #fde68a;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
     .error-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
+      background: #450a0a;
+      border: 1px solid #dc2626;
+      color: #fecaca;
       border-radius: 10px;
       padding: 12px;
       font-size: 13px;
@@ -74,7 +95,8 @@
       margin-bottom: 12px;
     }
     .product-item {
-      border: 1px solid #e5e7eb;
+      border: 1px solid #334155;
+      background: #0f172a;
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 10px;
@@ -83,33 +105,50 @@
       align-items: center;
       gap: 10px;
     }
-    .product-meta { font-size: 12px; color: #6b7280; }
+    .product-meta { font-size: 12px; color: #94a3b8; }
     .history-box {
-      border: 1px solid #e5e7eb;
+      border: 1px solid #334155;
       border-radius: 10px;
       padding: 12px;
-      min-height: 120px;
-      max-height: 240px;
+      min-height: 110px;
+      max-height: 220px;
       overflow-y: auto;
       font-size: 13px;
-      background: #fafafa;
+      background: #0f172a;
+      color: #e2e8f0;
     }
-    .history-line { margin-bottom: 6px; }
+    .history-line { margin-bottom: 6px; border-bottom: 1px solid #1e293b; padding-bottom: 4px; }
     .user-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid #334155;
       padding: 8px 0;
       font-size: 14px;
+      gap: 8px;
     }
+    .social-links { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .quiz-option { width: 100%; text-align: left; margin-bottom: 8px; background: #0f172a; border: 1px solid #475569; }
+    .quiz-option:hover { border-color: #38bdf8; }
     .hidden { display: none; }
-    .hint { font-size: 12px; color: #6b7280; margin-top: -4px; margin-bottom: 10px; }
+    .hint { font-size: 12px; color: #94a3b8; margin-top: -4px; margin-bottom: 10px; }
+    .diag-out {
+      margin-top: 10px;
+      font-size: 12px;
+      background: #020617;
+      color: #a5f3fc;
+      padding: 10px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #334155;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Adega - Balcao de Pedidos</h1>
+    <h1>Adega Argolo</h1>
+    <p class="subtitle">Bem-vindo! Digite seu codigo para fazer seu pedido.</p>
 
     <!-- TELA 1: LOGIN -->
     <section id="screen-login">
@@ -123,10 +162,10 @@
 
       <div class="card">
         <div class="carousel-top">
-          <span>Publicidade</span>
+          <span>Radio Rede Dakota</span>
           <span id="carousel-counter">1 / 3</span>
         </div>
-        <div class="carousel-box" id="carousel-box">
+        <div class="carousel-box">
           <img id="carousel-img" alt="Banner publicitario" />
           <div id="carousel-fallback" class="banner-fallback hidden"></div>
         </div>
@@ -137,24 +176,81 @@
         </div>
       </div>
 
-      <button id="btn-open-config" class="gray full" type="button">Configuracoes</button>
+      <div class="card">
+        <h2>Redes e Radio</h2>
+        <div class="social-links">
+          <a id="link-radio" class="btn-link blue" href="https://radiorededakota.com.br" target="_blank" rel="noopener">
+            Ouvir Radio Rede Dakota
+          </a>
+          <div class="grid-2">
+            <a id="link-ig-radio" class="btn-link pink" href="https://instagram.com/radiorededakota" target="_blank" rel="noopener">
+              Instagram da Radio
+            </a>
+            <a id="link-ig-pessoal" class="btn-link purple" href="https://instagram.com/edsonargolo" target="_blank" rel="noopener">
+              Meu Instagram
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-open-config" class="gray full" type="button">Configuracoes (somente administrador)</button>
+    </section>
+
+    <!-- TELA 1.5: SENHA DAS CONFIGURACOES -->
+    <section id="screen-config-lock" class="hidden">
+      <div class="card">
+        <h2>Acesso restrito</h2>
+        <p class="hint" style="margin-top:0;">Digite a senha do administrador para abrir as configuracoes.</p>
+        <label for="admin-pass-input">Senha</label>
+        <input id="admin-pass-input" type="password" placeholder="Digite a senha" />
+        <div class="grid-2">
+          <button id="btn-unlock-config" class="green" type="button">Entrar</button>
+          <button id="btn-cancel-lock" class="gray" type="button">Voltar</button>
+        </div>
+      </div>
     </section>
 
     <!-- TELA 2: CONFIGURACOES -->
     <section id="screen-config" class="hidden">
       <div class="card">
-        <h2>Usuarios (Codigo, Nome e Idade)</h2>
+        <h2>Seguranca e Links</h2>
+        <label for="cfg-admin-pass">Senha das Configuracoes (padrao: 9999)</label>
+        <input id="cfg-admin-pass" type="text" placeholder="Ex.: 9999" />
+
+        <label for="cfg-radio-url">Link para Ouvir Radio Rede Dakota</label>
+        <input id="cfg-radio-url" type="url" placeholder="https://..." />
+
+        <label for="cfg-ig-radio-url">Link Instagram da Radio</label>
+        <input id="cfg-ig-radio-url" type="url" placeholder="https://instagram.com/..." />
+
+        <label for="cfg-ig-pessoal-url">Link Meu Instagram</label>
+        <input id="cfg-ig-pessoal-url" type="url" placeholder="https://instagram.com/..." />
+      </div>
+
+      <div class="card">
+        <h2>Cadastrar Usuario (Codigo / Login)</h2>
         <label for="cfg-codigo">Codigo (4 digitos)</label>
         <input id="cfg-codigo" type="tel" inputmode="numeric" maxlength="4" placeholder="Ex.: 1234" />
 
-        <label for="cfg-nome">Nome</label>
-        <input id="cfg-nome" type="text" placeholder="Ex.: Edson" />
-
-        <label for="cfg-idade">Idade</label>
-        <input id="cfg-idade" type="number" min="1" max="120" placeholder="Ex.: 26" />
+        <div class="grid-2">
+          <div>
+            <label for="cfg-nome">Nome</label>
+            <input id="cfg-nome" type="text" placeholder="Ex.: Edson" />
+          </div>
+          <div>
+            <label for="cfg-idade">Idade</label>
+            <input id="cfg-idade" type="number" min="1" max="120" placeholder="Ex.: 26" />
+          </div>
+        </div>
 
         <button id="btn-save-user" class="green full" type="button">Salvar usuario</button>
         <div id="users-list" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Consumo salvo por usuario</h2>
+        <div id="consumption-box" class="history-box"></div>
+        <button id="btn-clear-history" class="red full" type="button" style="margin-top:8px;">Limpar historico de consumo</button>
       </div>
 
       <div class="card">
@@ -162,10 +258,45 @@
         <label for="esp-ip">IP local da plaquinha</label>
         <input id="esp-ip" type="text" placeholder="192.168.4.1" />
         <div class="hint">No modo AP da rede Adega-ESP, o IP padrao e 192.168.4.1.</div>
-        <label style="display:flex; gap:8px; align-items:center; font-weight:normal;">
+
+        <label for="esp-pulse">Duracao do pulso do rele (segundos)</label>
+        <input id="esp-pulse" type="number" min="1" max="30" value="3" />
+
+        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
           <input id="esp-enabled" type="checkbox" style="width:auto; margin:0;" />
           Acionar rele ao confirmar pedido (HTTP local)
         </label>
+
+        <div class="grid-2">
+          <button id="btn-esp-status" class="blue" type="button">Testar /status</button>
+          <button id="btn-esp-led" class="gray" type="button">Testar /teste-led</button>
+        </div>
+        <div class="grid-4">
+          <button class="green" type="button" data-test-rele="1">Rele 1</button>
+          <button class="green" type="button" data-test-rele="2">Rele 2</button>
+          <button class="green" type="button" data-test-rele="3">Rele 3</button>
+          <button class="green" type="button" data-test-rele="4">Rele 4</button>
+        </div>
+        <div id="esp-diag" class="diag-out">Diagnostico ESP: aguardando teste.</div>
+      </div>
+
+      <div class="card">
+        <h2>Catalogo e Supabase</h2>
+        <label for="sb-url">Supabase URL</label>
+        <input id="sb-url" type="text" placeholder="https://SEU-PROJETO.supabase.co" />
+
+        <label for="sb-key">Supabase anon key</label>
+        <input id="sb-key" type="text" placeholder="eyJ..." />
+
+        <label for="sb-table">Tabela preferencial</label>
+        <input id="sb-table" type="text" placeholder="produtos_adega" />
+
+        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
+          <input id="sb-fallback" type="checkbox" style="width:auto; margin:0;" />
+          Usar catalogo local de fallback se o Supabase falhar
+        </label>
+
+        <button id="btn-save-sb" class="blue full" type="button">Salvar todas as configuracoes</button>
       </div>
 
       <button id="btn-back-login" class="gray full" type="button">Voltar para o inicio</button>
@@ -175,10 +306,15 @@
     <section id="screen-menu" class="hidden">
       <div class="card">
         <h2 id="welcome-title">Bem-vindo</h2>
+        <p id="welcome-question" style="margin:4px 0 8px; color:#e2e8f0;">O que voce vai querer hoje?</p>
         <div id="age-status" class="badge-ok"></div>
-        <button id="btn-logout" class="gray" type="button">Sair / Trocar codigo</button>
+        <div class="grid-2">
+          <button id="btn-open-quiz" class="purple" type="button">Quiz da Adega</button>
+          <button id="btn-logout" class="gray" type="button">Sair / Trocar codigo</button>
+        </div>
       </div>
 
+      <div id="warn-box" class="warn-box hidden"></div>
       <div id="error-box" class="error-box hidden"></div>
 
       <div class="card">
@@ -187,44 +323,89 @@
       </div>
 
       <div class="card">
-        <h2>Historico em tempo real</h2>
+        <h2>Seu historico hoje</h2>
         <div id="history-box" class="history-box"></div>
+      </div>
+    </section>
+
+    <!-- TELA 4: QUIZ -->
+    <section id="screen-quiz" class="hidden">
+      <div class="card">
+        <h2>Quiz Adega Argolo & Radio Rede Dakota</h2>
+        <p id="quiz-progress" class="hint" style="margin-top:0;">Pergunta 1 de 3</p>
+        <h3 id="quiz-question" style="font-size:17px; color:#f8fafc;"></h3>
+        <div id="quiz-options"></div>
+        <div id="quiz-result" class="badge-ok hidden"></div>
+        <button id="btn-back-menu" class="gray full" type="button" style="margin-top:10px;">Voltar para bebidas</button>
       </div>
     </section>
   </div>
 
   <script>
-    // AJUSTE AQUI SE NECESSARIO: URL e anon key do seu projeto Supabase
-    const SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
-    const SUPABASE_ANON_KEY = "SUA_ANON_KEY_AQUI";
+    const DEFAULT_SUPABASE_URL = "https://SEU-PROJETO.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "SUA_ANON_KEY_AQUI";
 
-    // Banners atualizados com links RAW do GitHub + fallback para ?raw=true
     const BANNERS = [
       {
-        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg',
-        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg?raw=true',
-        label: 'banner 1'
+        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg",
+        fallback: "https://github.com/edsonargolo/site-adega/blob/main/VOC%C3%8A%20J%C3%81%20ESCUTOU%20A%20R%C3%81DIO%20REDE%20%22DAK%CE%9F%CE%A4%CE%91.jpg?raw=true",
+        label: "banner 1"
       },
       {
-        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg',
-        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg?raw=true',
-        label: 'banner 2'
+        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg",
+        fallback: "https://github.com/edsonargolo/site-adega/blob/main/NAS%20OTTS%20PARA%20TODO%20O%20BRASIL%20E%20NOSPROVEDORES%20REGIONAIS.jpg?raw=true",
+        label: "banner 2"
       },
       {
-        raw: 'https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg',
-        fallback: 'https://github.com/edsonargolo/site-adega/blob/main/DIRET%C3%93RIOS.jpg?raw=true',
-        label: 'banner 3'
+        raw: "https://raw.githubusercontent.com/edsonargolo/site-adega/main/DIRET%C3%93RIOS.jpg",
+        fallback: "https://github.com/edsonargolo/site-adega/blob/main/DIRET%C3%93RIOS.jpg?raw=true",
+        label: "banner 3"
+      }
+    ];
+
+    const LOCAL_CATALOG = [
+      { nome: "Suco Natural (Canal 1)", categoria: "Suco", alcool: false, canal: 1 },
+      { nome: "Refrigerante Gelado (Canal 2)", categoria: "Suco", alcool: false, canal: 2 },
+      { nome: "Cerveja Gelada (Canal 3)", categoria: "Alcoolica", alcool: true, canal: 3 },
+      { nome: "Dose Especial (Canal 4)", categoria: "Alcoolica", alcool: true, canal: 4 }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Qual e o nome da radio oficial da nossa festa?",
+        options: ["Radio Rede Dakota", "Radio Cidade 99", "Radio Som Total"],
+        answer: 0
+      },
+      {
+        q: "Quem tem menos de 18 anos pode pedir o que aqui na Adega Argolo?",
+        options: ["Qualquer bebida com alcool", "Apenas sucos e bebidas sem alcool", "Cerveja artesanal"],
+        answer: 1
+      },
+      {
+        q: "Qual e a primeira coisa que voce precisa digitar para entrar na Adega Argolo?",
+        options: ["Seu codigo de 4 digitos", "Seu CEP", "A placa do carro"],
+        answer: 0
       }
     ];
 
     const STORAGE_USERS_KEY = "adega_users_v1";
-    const STORAGE_ESP_KEY = "adega_esp_v1";
+    const STORAGE_CFG_KEY = "adega_system_cfg_v2";
+    const STORAGE_HISTORY_KEY = "adega_consumption_history_v1";
 
     let bannerIndex = 0;
+    let carouselTimer = null;
     let currentUser = null;
-    let historyItems = [];
+    let quizIndex = 0;
+    let quizScore = 0;
 
     const $ = (id) => document.getElementById(id);
+
+    function getGreeting() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 12) return "Bom dia";
+      if (hour >= 12 && hour < 18) return "Boa tarde";
+      return "Boa noite";
+    }
 
     function loadUsers() {
       try {
@@ -232,7 +413,10 @@
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch (_) {}
-      const defaults = [{ codigo: "1234", nome: "Edson", idade: 26 }];
+      const defaults = [
+        { codigo: "1234", nome: "Edson", idade: 26 },
+        { codigo: "1616", nome: "Convidado 16", idade: 16 }
+      ];
       saveUsers(defaults);
       return defaults;
     }
@@ -241,34 +425,91 @@
       localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
     }
 
-    function loadEspConfig() {
+    function loadSystemConfig() {
+      const defaults = {
+        adminPass: "9999",
+        radioUrl: "https://radiorededakota.com.br",
+        igRadioUrl: "https://instagram.com/radiorededakota",
+        igPessoalUrl: "https://instagram.com/edsonargolo",
+        espIp: "192.168.4.1",
+        espPulseSec: 3,
+        espEnabled: false,
+        sbUrl: DEFAULT_SUPABASE_URL,
+        sbKey: DEFAULT_SUPABASE_KEY,
+        sbTable: "produtos_adega",
+        sbFallback: true
+      };
       try {
-        const raw = localStorage.getItem(STORAGE_ESP_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { ip: "192.168.4.1", enabled: false };
+        const raw = localStorage.getItem(STORAGE_CFG_KEY);
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (_) {
+        return defaults;
+      }
     }
 
-    function saveEspConfig(cfg) {
-      localStorage.setItem(STORAGE_ESP_KEY, JSON.stringify(cfg));
+    function saveSystemConfig(cfg) {
+      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
     }
 
-    function addHistory(text) {
+    function applyLinksFromConfig() {
+      const cfg = loadSystemConfig();
+      $("link-radio").href = cfg.radioUrl || "https://radiorededakota.com.br";
+      $("link-ig-radio").href = cfg.igRadioUrl || "https://instagram.com/radiorededakota";
+      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://instagram.com/edsonargolo";
+    }
+
+    function loadAllHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveAllHistory(list) {
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+    }
+
+    function addConsumptionRecord(user, itemText) {
       const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      historyItems.unshift(`[${hh}:${mm}:${ss}] ${text}`);
-      renderHistory();
+      const stamp = now.toLocaleString("pt-BR");
+      const all = loadAllHistory();
+      all.unshift({
+        codigo: user.codigo,
+        nome: user.nome,
+        item: itemText,
+        data: stamp
+      });
+      saveAllHistory(all.slice(0, 200));
+      renderUserHistory();
     }
 
-    function renderHistory() {
+    function renderUserHistory() {
       const box = $("history-box");
-      if (!historyItems.length) {
-        box.innerHTML = '<div class="history-line">Nenhum evento ainda.</div>';
+      if (!currentUser) return;
+      const items = loadAllHistory().filter((h) => h.codigo === currentUser.codigo);
+      if (!items.length) {
+        box.innerHTML = '<div class="history-line">Nenhum pedido registrado ainda.</div>';
         return;
       }
-      box.innerHTML = historyItems.map((line) => `<div class="history-line">${escapeHtml(line)}</div>`).join("");
+      box.innerHTML = items.map((h) =>
+        `<div class="history-line"><strong>${escapeHtml(h.data)}</strong> — ${escapeHtml(h.item)}</div>`
+      ).join("");
+    }
+
+    function renderAdminConsumption() {
+      const box = $("consumption-box");
+      const all = loadAllHistory();
+      if (!all.length) {
+        box.innerHTML = '<div class="history-line">Nenhum consumo registrado ainda.</div>';
+        return;
+      }
+      box.innerHTML = all.map((h) =>
+        `<div class="history-line"><strong>${escapeHtml(h.nome)} (${escapeHtml(h.codigo)})</strong>: ${escapeHtml(h.item)} <span style="color:#94a3b8;">(${escapeHtml(h.data)})</span></div>`
+      ).join("");
     }
 
     function escapeHtml(str) {
@@ -281,8 +522,10 @@
 
     function showScreen(name) {
       $("screen-login").classList.toggle("hidden", name !== "login");
+      $("screen-config-lock").classList.toggle("hidden", name !== "config-lock");
       $("screen-config").classList.toggle("hidden", name !== "config");
       $("screen-menu").classList.toggle("hidden", name !== "menu");
+      $("screen-quiz").classList.toggle("hidden", name !== "quiz");
     }
 
     function renderCarousel() {
@@ -291,9 +534,7 @@
       const fb = $("carousel-fallback");
 
       $("carousel-counter").textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
-
-      const dots = $("carousel-dots");
-      dots.innerHTML = BANNERS.map((_, i) =>
+      $("carousel-dots").innerHTML = BANNERS.map((_, i) =>
         `<span class="dot ${i === bannerIndex ? "active" : ""}"></span>`
       ).join("");
 
@@ -315,6 +556,14 @@
       img.src = item.raw;
     }
 
+    function startCarouselAuto() {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        bannerIndex = (bannerIndex + 1) % BANNERS.length;
+        renderCarousel();
+      }, 5000);
+    }
+
     function renderUsersList() {
       const users = loadUsers();
       const wrap = $("users-list");
@@ -328,69 +577,104 @@
       wrap.querySelectorAll("[data-del]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const code = btn.getAttribute("data-del");
-          const next = loadUsers().filter((u) => u.codigo !== code);
-          saveUsers(next);
+          saveUsers(loadUsers().filter((u) => u.codigo !== code));
           renderUsersList();
         });
       });
     }
 
-    async function fetchProductsFromSupabase() {
-      const candidates = ["produtos_adega", "Produtos_Adega"];
-      let lastErrorText = "";
-
-      for (const table of candidates) {
-        const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?select=*`;
-        const res = await fetch(url, {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        });
-        const text = await res.text();
-        if (res.ok) {
-          return JSON.parse(text);
-        }
-        lastErrorText = `Erro ${res.status} ao carregar produtos: ${text}`;
-        if (!text.includes("PGRST205")) {
-          throw new Error(lastErrorText);
-        }
-      }
-      throw new Error(lastErrorText);
+    function normalizeEspBase(ip) {
+      return String(ip || "192.168.4.1").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
     }
 
-    function isAlcoholic(product) {
-      const cat = String(product.categoria || product.tipo || "").toLowerCase();
-      if (typeof product.alcool === "boolean") return product.alcool;
-      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado");
+    async function callEspEndpoint(path) {
+      const cfg = loadSystemConfig();
+      const base = normalizeEspBase(cfg.espIp);
+      const url = `http://${base}${path}`;
+      const diag = $("esp-diag");
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        const text = await res.text();
+        diag.textContent = `OK (${res.status}) em ${url}:\n${text}`;
+      } catch (_) {
+        try {
+          await fetch(url, { mode: "no-cors", cache: "no-store" });
+          diag.textContent = `Enviado (no-cors) para ${url}. Se o ESP estiver no AP 192.168.4.1, confira o LED/rele.`;
+        } catch (err) {
+          diag.textContent = `Falha ao alcancar ${url}: ${err.message}`;
+        }
+      }
     }
 
     async function triggerRelay(canal) {
-      const cfg = loadEspConfig();
-      if (!cfg.enabled || !cfg.ip) return;
-      const ch = Number(canal) || 1;
-      const base = cfg.ip.replace(/^https?:\/\//, "").replace(/\/+$/, "");
-      const url = `http://${base}/rele?canal=${ch}&estado=1`;
+      const cfg = loadSystemConfig();
+      if (!cfg.espEnabled) return;
+      const ch = Math.min(4, Math.max(1, Number(canal) || 1));
+      const base = normalizeEspBase(cfg.espIp);
+      const pulseMs = Math.min(30, Math.max(1, Number(cfg.espPulseSec) || 3)) * 1000;
 
       try {
-        await fetch(url, { mode: "no-cors" });
-        addHistory(`Comando enviado ao ESP (${base}) -> canal ${ch} LIGADO.`);
+        await fetch(`http://${base}/rele?canal=${ch}&estado=1`, { mode: "no-cors", cache: "no-store" });
         setTimeout(() => {
-          fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors" }).catch(() => {});
-        }, 2500);
-      } catch (_) {
-        addHistory(`Falha ao contatar ESP em ${base}.`);
+          fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
+        }, pulseMs);
+      } catch (_) {}
+    }
+
+    async function fetchProducts() {
+      const cfg = loadSystemConfig();
+      const urlOk = cfg.sbUrl && !cfg.sbUrl.includes("SEU-PROJETO") && cfg.sbKey && !cfg.sbKey.includes("SUA_ANON_KEY");
+
+      if (!urlOk) {
+        if (cfg.sbFallback) {
+          return { items: LOCAL_CATALOG, warning: "Supabase nao configurado: exibindo catalogo local de teste." };
+        }
+        throw new Error("Configure Supabase URL e anon key em Configuracoes.");
       }
+
+      const candidates = Array.from(new Set([
+        (cfg.sbTable || "produtos_adega").trim(),
+        "produtos_adega",
+        "Produtos_Adega"
+      ].filter(Boolean)));
+
+      let lastErr = "";
+      for (const table of candidates) {
+        try {
+          const endpoint = `${cfg.sbUrl.replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(table)}?select=*`;
+          const res = await fetch(endpoint, {
+            headers: {
+              apikey: cfg.sbKey,
+              Authorization: `Bearer ${cfg.sbKey}`
+            }
+          });
+          const raw = await res.text();
+          if (res.ok) return { items: JSON.parse(raw), warning: "" };
+          lastErr = `Supabase ${res.status}: ${raw}`;
+          if (!raw.includes("PGRST205")) break;
+        } catch (err) {
+          lastErr = `Falha de rede ao acessar Supabase (${err.message}).`;
+          break;
+        }
+      }
+
+      if (cfg.sbFallback) {
+        return { items: LOCAL_CATALOG, warning: `${lastErr} | Exibindo catalogo local.` };
+      }
+      throw new Error(lastErr);
+    }
+
+    function isAlcoholic(product) {
+      if (typeof product.alcool === "boolean") return product.alcool;
+      const cat = String(product.categoria || product.tipo || "").toLowerCase();
+      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado");
     }
 
     function renderProducts(products) {
       const wrap = $("products-list");
       const isAdult = Number(currentUser.idade) >= 18;
-
-      const allowed = products.filter((p) => {
-        if (isAdult) return true;
-        return !isAlcoholic(p);
-      });
+      const allowed = products.filter((p) => isAdult || !isAlcoholic(p));
 
       if (!allowed.length) {
         wrap.innerHTML = "<p>Nenhum produto liberado para este perfil.</p>";
@@ -418,27 +702,28 @@
         btn.addEventListener("click", async () => {
           const name = btn.getAttribute("data-name");
           const canal = btn.getAttribute("data-canal");
-          addHistory(`${currentUser.nome}: pediu ${name} (canal ${canal}).`);
+          addConsumptionRecord(currentUser, `${name} (canal ${canal})`);
           await triggerRelay(canal);
+          alert(`Pedido confirmado: ${name}!`);
         });
       });
     }
 
     async function handleLogin() {
       const code = $("codigo-input").value.trim();
-      const users = loadUsers();
-      const found = users.find((u) => u.codigo === code);
-
+      const found = loadUsers().find((u) => u.codigo === code);
       if (!found) {
-        alert("Codigo nao encontrado. Cadastre em Configuracoes.");
+        alert("Codigo nao encontrado. Peca ao administrador para cadastrar em Configuracoes.");
         return;
       }
 
       currentUser = found;
-      historyItems = [];
+      const greeting = getGreeting();
+      $("warn-box").classList.add("hidden");
       $("error-box").classList.add("hidden");
-      $("products-list").innerHTML = "Carregando produtos...";
-      $("welcome-title").textContent = `Bem-vindo, ${found.nome}`;
+      $("products-list").innerHTML = "Carregando bebidas...";
+      $("welcome-title").textContent = `${greeting}, ${found.nome}! Bem-vindo.`;
+      $("welcome-question").textContent = "O que voce vai querer hoje?";
 
       const isAdult = Number(found.idade) >= 18;
       $("age-status").textContent = isAdult
@@ -446,16 +731,85 @@
         : `${found.idade} anos - Apenas sucos liberados.`;
 
       showScreen("menu");
-      addHistory(`${found.nome}: Entrou com codigo - ${found.codigo}`);
+      renderUserHistory();
 
       try {
-        const products = await fetchProductsFromSupabase();
-        renderProducts(products);
+        const result = await fetchProducts();
+        if (result.warning) {
+          $("warn-box").textContent = result.warning;
+          $("warn-box").classList.remove("hidden");
+        }
+        renderProducts(result.items);
       } catch (err) {
         $("error-box").textContent = err.message;
         $("error-box").classList.remove("hidden");
         $("products-list").innerHTML = "";
       }
+    }
+
+    function renderQuiz() {
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const resBox = $("quiz-result");
+      if (!q) {
+        $("quiz-progress").textContent = "Finalizado!";
+        $("quiz-question").textContent = `Voce acertou ${quizScore} de ${QUIZ_QUESTIONS.length} perguntas!`;
+        $("quiz-options").innerHTML = "";
+        resBox.textContent = "Obrigado por jogar na Adega Argolo!";
+        resBox.classList.remove("hidden");
+        return;
+      }
+      resBox.classList.add("hidden");
+      $("quiz-progress").textContent = `Pergunta ${quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+      $("quiz-question").textContent = q.q;
+      $("quiz-options").innerHTML = q.options.map((opt, idx) =>
+        `<button class="quiz-option" type="button" data-qopt="${idx}">${escapeHtml(opt)}</button>`
+      ).join("");
+
+      $("quiz-options").querySelectorAll("[data-qopt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (Number(btn.getAttribute("data-qopt")) === q.answer) quizScore++;
+          quizIndex++;
+          renderQuiz();
+        });
+      });
+    }
+
+    function syncConfigForm() {
+      const cfg = loadSystemConfig();
+      $("cfg-admin-pass").value = cfg.adminPass || "9999";
+      $("cfg-radio-url").value = cfg.radioUrl || "";
+      $("cfg-ig-radio-url").value = cfg.igRadioUrl || "";
+      $("cfg-ig-pessoal-url").value = cfg.igPessoalUrl || "";
+      $("esp-ip").value = cfg.espIp;
+      $("esp-pulse").value = cfg.espPulseSec;
+      $("esp-enabled").checked = Boolean(cfg.espEnabled);
+      $("sb-url").value = cfg.sbUrl;
+      $("sb-key").value = cfg.sbKey;
+      $("sb-table").value = cfg.sbTable;
+      $("sb-fallback").checked = Boolean(cfg.sbFallback);
+      renderUsersList();
+      renderAdminConsumption();
+    }
+
+    function collectConfigForm() {
+      const prev = loadSystemConfig();
+      const next = {
+        ...prev,
+        adminPass: ($("cfg-admin-pass").value || "").trim() || "9999",
+        radioUrl: ($("cfg-radio-url").value || "").trim(),
+        igRadioUrl: ($("cfg-ig-radio-url").value || "").trim(),
+        igPessoalUrl: ($("cfg-ig-pessoal-url").value || "").trim(),
+        espIp: normalizeEspBase($("esp-ip").value) || "192.168.4.1",
+        espPulseSec: Math.min(30, Math.max(1, Number($("esp-pulse").value) || 3)),
+        espEnabled: $("esp-enabled").checked,
+        sbUrl: ($("sb-url").value || "").trim(),
+        sbKey: ($("sb-key").value || "").trim(),
+        sbTable: ($("sb-table").value || "produtos_adega").trim(),
+        sbFallback: $("sb-fallback").checked
+      };
+      saveSystemConfig(next);
+      applyLinksFromConfig();
+      return next;
     }
 
     // Eventos
@@ -467,61 +821,99 @@
     $("btn-prev").addEventListener("click", () => {
       bannerIndex = (bannerIndex - 1 + BANNERS.length) % BANNERS.length;
       renderCarousel();
+      startCarouselAuto();
     });
     $("btn-next").addEventListener("click", () => {
       bannerIndex = (bannerIndex + 1) % BANNERS.length;
       renderCarousel();
+      startCarouselAuto();
     });
 
     $("btn-open-config").addEventListener("click", () => {
-      const cfg = loadEspConfig();
-      $("esp-ip").value = cfg.ip || "192.168.4.1";
-      $("esp-enabled").checked = Boolean(cfg.enabled);
-      renderUsersList();
-      showScreen("config");
+      $("admin-pass-input").value = "";
+      showScreen("config-lock");
+    });
+    $("btn-cancel-lock").addEventListener("click", () => showScreen("login"));
+    $("btn-unlock-config").addEventListener("click", () => {
+      const cfg = loadSystemConfig();
+      if ($("admin-pass-input").value === (cfg.adminPass || "9999")) {
+        syncConfigForm();
+        showScreen("config");
+      } else {
+        alert("Senha incorreta!");
+      }
+    });
+    $("admin-pass-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") $("btn-unlock-config").click();
     });
 
     $("btn-save-user").addEventListener("click", () => {
       const codigo = $("cfg-codigo").value.trim();
       const nome = $("cfg-nome").value.trim();
       const idade = Number($("cfg-idade").value);
-
       if (!/^\d{4}$/.test(codigo) || !nome || !idade) {
         alert("Preencha codigo de 4 digitos, nome e idade.");
         return;
       }
-
       const users = loadUsers().filter((u) => u.codigo !== codigo);
       users.push({ codigo, nome, idade });
       saveUsers(users);
-
       $("cfg-codigo").value = "";
       $("cfg-nome").value = "";
       $("cfg-idade").value = "";
       renderUsersList();
     });
 
-    $("esp-ip").addEventListener("change", () => {
-      const cfg = loadEspConfig();
-      cfg.ip = $("esp-ip").value.trim() || "192.168.4.1";
-      saveEspConfig(cfg);
-    });
-    $("esp-enabled").addEventListener("change", () => {
-      const cfg = loadEspConfig();
-      cfg.enabled = $("esp-enabled").checked;
-      saveEspConfig(cfg);
+    $("btn-clear-history").addEventListener("click", () => {
+      if (confirm("Deseja apagar todo o historico de consumo?")) {
+        saveAllHistory([]);
+        renderAdminConsumption();
+      }
     });
 
-    $("btn-back-login").addEventListener("click", () => showScreen("login"));
+    $("btn-esp-status").addEventListener("click", () => {
+      collectConfigForm();
+      callEspEndpoint("/status");
+    });
+    $("btn-esp-led").addEventListener("click", () => {
+      collectConfigForm();
+      callEspEndpoint("/teste-led");
+    });
+    document.querySelectorAll("[data-test-rele]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        collectConfigForm();
+        callEspEndpoint(`/rele?canal=${btn.getAttribute("data-test-rele")}&estado=1`);
+      });
+    });
+
+    $("btn-save-sb").addEventListener("click", () => {
+      collectConfigForm();
+      alert("Configuracoes salvas neste navegador.");
+    });
+
+    $("btn-back-login").addEventListener("click", () => {
+      collectConfigForm();
+      showScreen("login");
+    });
+
+    $("btn-open-quiz").addEventListener("click", () => {
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuiz();
+      showScreen("quiz");
+    });
+    $("btn-back-menu").addEventListener("click", () => showScreen("menu"));
+
     $("btn-logout").addEventListener("click", () => {
       currentUser = null;
       $("codigo-input").value = "";
       showScreen("login");
     });
 
-    // Inicializacao
     loadUsers();
+    applyLinksFromConfig();
     renderCarousel();
+    startCarouselAuto();
   </script>
 </body>
 </html>
