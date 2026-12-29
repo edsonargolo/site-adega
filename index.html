@@ -36,6 +36,7 @@
     .row-tight { display: flex; gap: 8px; align-items: center; }
     .row-tight input { flex: 1; margin-bottom: 0; letter-spacing: normal; text-align: left; font-size: 14px; font-weight: normal; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     button, a.btn-link {
       display: inline-block;
@@ -59,6 +60,31 @@
     button.red { background: #dc2626; }
     .full { width: 100%; }
 
+    .led-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .led-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 12px #38bdf8;
+      flex-shrink: 0;
+    }
+    .led-dot.green { background: #22c55e; box-shadow: 0 0 14px #22c55e; }
+    .led-dot.amber { background: #f59e0b; box-shadow: 0 0 14px #f59e0b; }
+    .led-meter { flex: 1; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .led-fill { height: 100%; width: 40%; background: #38bdf8; transition: width 0.35s ease, background 0.35s ease; }
+
     .carousel-top { display: flex; justify-content: space-between; font-size: 13px; color: #cbd5e1; margin-bottom: 8px; }
     .carousel-box {
       position: relative;
@@ -70,26 +96,16 @@
       align-items: center;
       justify-content: center;
     }
-    .carousel-box img {
-      width: 100%;
-      height: auto;
-      max-height: 290px;
-      object-fit: cover;
-      display: block;
-      opacity: 1;
-      transition: opacity 0.6s ease;
-    }
+    .carousel-box img { width: 100%; height: auto; max-height: 290px; object-fit: cover; display: block; opacity: 1; transition: opacity 0.6s ease; }
     .carousel-box img.fading { opacity: 0.15; }
     .banner-fallback { color: #f8fafc; padding: 20px; text-align: center; font-size: 14px; }
 
     .live-stage {
-      position: relative;
       border: 1px solid #38bdf8;
       background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 10px;
-      overflow: hidden;
     }
     .live-badge {
       display: inline-block;
@@ -113,9 +129,18 @@
       border-radius: 6px;
       font-size: 13px;
       color: #fde68a;
-      transition: opacity 0.35s ease;
     }
 
+    .queue-box {
+      background: #451a03;
+      border: 1px solid #d97706;
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    .queue-list { margin-top: 8px; font-size: 13px; color: #fef3c7; }
     .badge-ok { color: #4ade80; font-weight: bold; margin: 6px 0 12px; font-size: 14px; }
     .warn-box {
       background: #451a03;
@@ -173,18 +198,6 @@
     .quiz-option { width: 100%; text-align: left; margin-bottom: 8px; background: #0f172a; border: 1px solid #475569; }
     .quiz-option:hover { border-color: #38bdf8; }
     .countdown-num { font-size: 52px; font-weight: bold; text-align: center; color: #38bdf8; margin: 12px 0; }
-    .vip-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
-      border: 1px solid #7dd3fc;
-      border-radius: 14px;
-      padding: 18px;
-      color: #fff;
-      margin-top: 12px;
-    }
-    .vip-title { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.95; }
-    .vip-ny { font-size: 18px; font-weight: bold; color: #fde68a; margin-top: 4px; }
-    .vip-name { font-size: 22px; font-weight: bold; margin: 6px 0 4px; }
-    .vip-meta { font-size: 13px; opacity: 0.95; }
     .hidden { display: none; }
     .hint { font-size: 12px; color: #94a3b8; margin-top: -4px; margin-bottom: 10px; }
     .diag-out {
@@ -203,7 +216,14 @@
 <body>
   <div class="container">
     <h1>Adega Argolo</h1>
-    <p class="subtitle">Bem-vindo! Digite seu codigo para fazer seu pedido.</p>
+    <p class="subtitle">Bem-vindo! Digite seu codigo para entrar.</p>
+
+    <div class="led-bar-wrap">
+      <div id="led-dot" class="led-dot"></div>
+      <div id="led-label">Luz: Azul (Login)</div>
+      <div class="led-meter"><div id="led-fill" class="led-fill"></div></div>
+      <div id="led-pct">40%</div>
+    </div>
 
     <!-- TELA 1: LOGIN -->
     <section id="screen-login">
@@ -267,10 +287,36 @@
       </div>
 
       <div class="card">
-        <h2>Musica no Ar e Pedidos (Play)</h2>
-        <label for="cfg-now-playing">Musica tocando no momento</label>
+        <h2>Quiz Controlado por Voce</h2>
+        <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
+          <input id="cfg-quiz-open" type="checkbox" style="width:auto; margin:0;" />
+          Quiz liberado agora para os usuarios
+        </label>
+        <label for="cfg-quiz-question">Pergunta do quiz</label>
+        <input id="cfg-quiz-question" type="text" placeholder="Ex.: Qual musica toca agora?" />
+        <label for="cfg-quiz-opt1">Opcao 1</label>
+        <input id="cfg-quiz-opt1" type="text" placeholder="Opcao A" />
+        <label for="cfg-quiz-opt2">Opcao 2</label>
+        <input id="cfg-quiz-opt2" type="text" placeholder="Opcao B" />
+        <label for="cfg-quiz-opt3">Opcao 3</label>
+        <input id="cfg-quiz-opt3" type="text" placeholder="Opcao C" />
+        <div id="quiz-waiting-admin" class="diag-out">Aguardando quiz: nenhum usuario esperando no momento.</div>
+      </div>
+
+      <div class="card">
+        <h2>Fila de Espera</h2>
+        <div id="admin-queue-list" class="history-box"></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <button id="btn-advance-queue" class="green" type="button">Chamar proximo da fila</button>
+          <button id="btn-clear-queue" class="red" type="button">Limpar fila</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Musica Tocando ao Vivo e Pedidos</h2>
+        <label for="cfg-now-playing">Musica tocando ao vivo</label>
         <div class="row-tight" style="margin-bottom:10px;">
-          <input id="cfg-now-playing" type="text" placeholder="Ex.: Radio Rede Dakota - Ao Vivo" />
+          <input id="cfg-now-playing" type="text" placeholder="Ex.: Sertanejo - Ao Vivo" />
           <button id="btn-announce-song" class="blue" type="button">Anunciar musica</button>
         </div>
 
@@ -345,6 +391,7 @@
 
         <label for="esp-pulse">Duracao do pulso do rele (segundos)</label>
         <input id="esp-pulse" type="number" min="1" max="30" value="3" />
+        <div class="hint">Nota: o temporizador do navegador nao le o firmware; confira se o ESP-12E usa o mesmo tempo.</div>
 
         <label style="display:flex; gap:8px; align-items:center; font-weight:normal; margin-bottom:10px;">
           <input id="esp-enabled" type="checkbox" style="width:auto; margin:0;" />
@@ -386,23 +433,34 @@
       <button id="btn-back-login" class="gray full" type="button">Voltar para o inicio</button>
     </section>
 
-    <!-- TELA 3: CARDAPIO + PEDIR MUSICA (PLAY) -->
+    <!-- TELA 3: INICIO POS-CODIGO -->
     <section id="screen-menu" class="hidden">
       <div class="card">
         <h2 id="welcome-title">Bem-vindo</h2>
-        <p id="welcome-question" style="margin:4px 0 8px; color:#e2e8f0;">O que voce vai querer hoje?</p>
+        <p id="welcome-question" style="margin:4px 0 8px; color:#e2e8f0;">O que voce deseja?</p>
         <div id="age-status" class="badge-ok"></div>
-        <div class="grid-2">
-          <button id="btn-open-quiz" class="purple" type="button">Cartao Feliz 2027</button>
-          <button id="btn-logout" class="gray" type="button">Voltar ao codigo</button>
+        <div class="grid-3">
+          <button id="btn-go-music" class="pink" type="button">Pedir musica</button>
+          <button id="btn-go-catalog" class="green" type="button">Catalogo</button>
+          <button id="btn-go-quiz" class="purple" type="button">Participar do quiz</button>
+        </div>
+        <button id="btn-logout" class="gray full" type="button" style="margin-top:8px;">Voltar ao codigo</button>
+      </div>
+
+      <div id="queue-notice" class="queue-box hidden">
+        <div id="queue-ahead-text"></div>
+        <div id="queue-list-text" class="queue-list"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button id="btn-refresh-queue" class="amber" type="button">Atualizar fila</button>
+          <button id="btn-skip-queue" class="green" type="button">Liberar minha vez (teste)</button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Pedir Musica (Play em tempo real)</h2>
+      <div id="section-music" class="card">
+        <h2>Pedir musica</h2>
         <div class="live-stage">
           <span class="live-badge">No ar</span>
-          <div id="live-song-title" class="live-song">Radio Rede Dakota - Ao Vivo</div>
+          <div id="live-song-title" class="live-song">Musica tocando ao vivo</div>
           <div id="live-song-sub" class="live-sub">Aguardando pedidos da galera...</div>
           <div id="live-overlay" class="live-overlay hidden"></div>
         </div>
@@ -415,9 +473,44 @@
       <div id="warn-box" class="warn-box hidden"></div>
       <div id="error-box" class="error-box hidden"></div>
 
-      <div class="card">
-        <h2>Produtos disponiveis</h2>
+      <div id="section-catalog" class="card">
+        <h2>Catalogo de bebidas</h2>
         <div id="products-list"></div>
+      </div>
+
+      <div id="section-quiz-gate" class="card hidden">
+        <h2>Participar do quiz</h2>
+        <p style="margin:0 0 10px; color:#e2e8f0;">Deseja participar do quiz controlado agora?</p>
+        <div class="grid-2">
+          <button id="btn-quiz-yes" class="purple" type="button">Sim</button>
+          <button id="btn-quiz-no" class="gray" type="button">Agora nao</button>
+        </div>
+        <div id="quiz-status-box" class="diag-out hidden"></div>
+        <div id="quiz-live-area" class="hidden" style="margin-top:12px;">
+          <h3 id="quiz-live-question" style="font-size:17px; color:#f8fafc;"></h3>
+          <div id="quiz-live-options"></div>
+          <div id="quiz-live-answer" class="badge-ok hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 3.2: CONFIRMAR COR DA LUZ E POSICAO DO COPO -->
+    <section id="screen-light-confirm" class="hidden">
+      <div class="card">
+        <h2>Confirmar Luz e Posicao do Copo</h2>
+        <p id="light-confirm-item" style="color:#fde68a; font-weight:bold;"></p>
+        <p class="hint" style="margin-top:0;">Tem certeza de que o copo esta posicionado no lugar certo? Confirme a cor da luz para liberar.</p>
+        <label for="light-color-select">Cor da luz no balcao</label>
+        <select id="light-color-select">
+          <option value="Verde">Verde (Liberado)</option>
+          <option value="Azul">Azul (Destaque)</option>
+          <option value="Amarelo">Amarelo (Atencao)</option>
+        </select>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button id="btn-blink-light" class="amber" type="button">Piscar luzinha</button>
+          <button id="btn-confirm-pour" class="green" type="button">Confirmar e encher</button>
+        </div>
+        <button id="btn-cancel-pour" class="gray full" type="button">Cancelar</button>
       </div>
     </section>
 
@@ -427,31 +520,7 @@
         <h2>Preparando seu pedido</h2>
         <p id="countdown-item" style="text-align:center; color:#e2e8f0; margin:6px 0;"></p>
         <div id="countdown-number" class="countdown-num">10</div>
-        <p class="hint" style="text-align:center;">Aguarde a contagem regressiva concluir...</p>
-        <button id="btn-countdown-back" class="gray full" type="button">Voltar para bebidas</button>
-      </div>
-    </section>
-
-    <!-- TELA 4: QUIZ + CARTAO FELIZ 2027 -->
-    <section id="screen-quiz" class="hidden">
-      <div class="card">
-        <h2>Quiz Adega Argolo & Radio Rede Dakota</h2>
-        <p id="quiz-progress" class="hint" style="margin-top:0;">Pergunta 1 de 3</p>
-        <h3 id="quiz-question" style="font-size:17px; color:#f8fafc;"></h3>
-        <div id="quiz-options"></div>
-        <div id="quiz-result" class="badge-ok hidden"></div>
-
-        <div class="vip-card" id="vip-card">
-          <div class="vip-title">Cartao Especial • Adega Argolo</div>
-          <div class="vip-ny">Feliz 2027! Que o novo ano seja de muita musica e alegria.</div>
-          <div class="vip-name" id="vip-name">Convidado</div>
-          <div class="vip-meta" id="vip-meta">Codigo: ---- • Pedidos: 0</div>
-        </div>
-
-        <div class="grid-2" style="margin-top:12px;">
-          <button id="btn-back-menu" class="green" type="button">Voltar para bebidas</button>
-          <button id="btn-card-logout" class="gray" type="button">Voltar para o codigo</button>
-        </div>
+        <button id="btn-countdown-back" class="gray full" type="button">Voltar para o inicio</button>
       </div>
     </section>
 
@@ -494,31 +563,15 @@
       { nome: "Suco Natural (Canal 1)", categoria: "Suco", alcool: false, canal: 1 },
       { nome: "Refrigerante Gelado (Canal 2)", categoria: "Suco", alcool: false, canal: 2 },
       { nome: "Cerveja Gelada (Canal 3)", categoria: "Alcoolica", alcool: true, canal: 3 },
-      { nome: "Dose Especial (Canal 4)", categoria: "Alcoolica", alcool: true, canal: 4 }
-    ];
-
-    const QUIZ_QUESTIONS = [
-      {
-        q: "Qual e o nome da radio oficial da nossa festa?",
-        options: ["Radio Rede Dakota", "Radio Cidade 99", "Radio Som Total"],
-        answer: 0
-      },
-      {
-        q: "Quem tem menos de 18 anos pode pedir o que aqui na Adega Argolo?",
-        options: ["Qualquer bebida com alcool", "Apenas sucos e bebidas sem alcool", "Cerveja artesanal"],
-        answer: 1
-      },
-      {
-        q: "Qual e a primeira coisa que voce precisa digitar para entrar na Adega Argolo?",
-        options: ["Seu codigo de 4 digitos", "Seu CEP", "A placa do carro"],
-        answer: 0
-      }
+      { nome: "Cachaca / Dose Especial (Canal 4)", categoria: "Alcoolica", alcool: true, canal: 4 }
     ];
 
     const STORAGE_USERS_KEY = "adega_users_v1";
-    const STORAGE_CFG_KEY = "adega_system_cfg_v5";
+    const STORAGE_CFG_KEY = "adega_system_cfg_v6";
     const STORAGE_HISTORY_KEY = "adega_consumption_history_v1";
     const STORAGE_LIVE_KEY = "adega_live_state_v1";
+    const STORAGE_QUEUE_KEY = "adega_queue_v1";
+    const STORAGE_QUIZ_WAIT_KEY = "adega_quiz_wait_v1";
 
     let bannerIndex = 0;
     let carouselTimer = null;
@@ -526,22 +579,42 @@
     let kioskIdleTimer = null;
     let overlayTimer = null;
     let currentUser = null;
-    let quizIndex = 0;
-    let quizScore = 0;
+    let pendingOrder = null;
 
     const $ = (id) => document.getElementById(id);
 
+    function setLightState(mode, pct) {
+      const dot = $("led-dot");
+      const fill = $("led-fill");
+      const label = $("led-label");
+      const pctEl = $("led-pct");
+      dot.classList.remove("green", "amber");
+      if (mode === "green") {
+        dot.classList.add("green");
+        fill.style.background = "#22c55e";
+        label.textContent = "Luz: Verde (Opcao)";
+      } else if (mode === "amber") {
+        dot.classList.add("amber");
+        fill.style.background = "#f59e0b";
+        label.textContent = "Luz: Amarela (Enchendo)";
+      } else {
+        fill.style.background = "#38bdf8";
+        label.textContent = "Luz: Azul (Login)";
+      }
+      fill.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+    }
+
     function getGreeting() {
-      const hour = new Date().getHours();
-      if (hour >= 5 && hour < 12) return "Bom dia";
-      if (hour >= 12 && hour < 18) return "Boa tarde";
+      const h = new Date().getHours();
+      if (h >= 5 && h < 12) return "Bom dia";
+      if (h >= 12 && h < 18) return "Boa tarde";
       return "Boa noite";
     }
 
     function loadUsers() {
       try {
-        const raw = localStorage.getItem(STORAGE_USERS_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || "[]");
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch (_) {}
       const defaults = [
@@ -552,8 +625,67 @@
       return defaults;
     }
 
-    function saveUsers(users) {
-      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users)); }
+
+    function loadQueue() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_QUEUE_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    }
+    function saveQueue(q) { localStorage.setItem(STORAGE_QUEUE_KEY, JSON.stringify(q)); }
+
+    function enqueueUser(user) {
+      const q = loadQueue();
+      if (!q.some((i) => i.codigo === user.codigo)) {
+        q.push({ codigo: user.codigo, nome: user.nome, entrou: new Date().toLocaleTimeString("pt-BR") });
+        saveQueue(q);
+      }
+    }
+
+    function renderQueueNotice() {
+      const box = $("queue-notice");
+      if (!currentUser) return;
+      const q = loadQueue();
+      const idx = q.findIndex((i) => i.codigo === currentUser.codigo);
+      if (idx > 0) {
+        const ahead = q.slice(0, idx).map((i) => i.nome);
+        $("queue-ahead-text").textContent = `Ha ${idx} pessoa(s) na frente aguardando. Quem esta na frente: ${ahead.join(", ")}.`;
+        $("queue-list-text").textContent = "Fila atual: " + q.map((i, n) => `${n + 1}. ${i.nome}`).join(" | ");
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function renderAdminQueue() {
+      const q = loadQueue();
+      const box = $("admin-queue-list");
+      box.innerHTML = q.length
+        ? q.map((i, n) => `<div class="history-line"><strong>${n + 1}. ${escapeHtml(i.nome)}</strong> (${escapeHtml(i.codigo)}) — ${escapeHtml(i.entrou)}</div>`).join("")
+        : '<div class="history-line">Fila vazia.</div>';
+    }
+
+    function loadQuizWaiting() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_QUIZ_WAIT_KEY) || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    }
+
+    function addQuizWaiting(user) {
+      const list = loadQuizWaiting();
+      if (!list.some((u) => u.codigo === user.codigo)) {
+        list.push({ codigo: user.codigo, nome: user.nome, hora: new Date().toLocaleTimeString("pt-BR") });
+        localStorage.setItem(STORAGE_QUIZ_WAIT_KEY, JSON.stringify(list));
+      }
+    }
+
+    function renderAdminQuizWaiting() {
+      const list = loadQuizWaiting();
+      $("quiz-waiting-admin").textContent = list.length
+        ? "Aguardando quiz: " + list.map((u) => `${u.nome} (${u.codigo})`).join(", ")
+        : "Aguardando quiz: nenhum usuario esperando no momento.";
     }
 
     function loadSystemConfig() {
@@ -562,7 +694,10 @@
         radioUrl: "https://linktr.ee/rededakota",
         igRadioUrl: "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==",
         igPessoalUrl: "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4",
-        nowPlaying: "Radio Rede Dakota - Ao Vivo",
+        quizOpen: false,
+        quizQuestion: "Qual opcao voce escolhe agora?",
+        quizOptions: ["Opcao 1", "Opcao 2", "Opcao 3"],
+        nowPlaying: "Musica tocando ao vivo",
         musicOverlaySec: 5,
         rafflePrize: "Combo especial Adega Argolo",
         raffleExtra: "",
@@ -579,57 +714,37 @@
       };
       try {
         const raw = localStorage.getItem(STORAGE_CFG_KEY);
-        if (!raw) return defaults;
-        return { ...defaults, ...JSON.parse(raw) };
-      } catch (_) {
-        return defaults;
-      }
+        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+      } catch (_) { return defaults; }
     }
 
-    function saveSystemConfig(cfg) {
-      localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg));
-    }
+    function saveSystemConfig(cfg) { localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(cfg)); }
 
     function loadLiveState() {
       try {
-        const raw = localStorage.getItem(STORAGE_LIVE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { currentSong: "Radio Rede Dakota - Ao Vivo", overlayText: "", winnerText: "" };
+        return JSON.parse(localStorage.getItem(STORAGE_LIVE_KEY) || "{}") || {};
+      } catch (_) { return {}; }
     }
-
-    function saveLiveState(state) {
-      localStorage.setItem(STORAGE_LIVE_KEY, JSON.stringify(state));
-    }
+    function saveLiveState(state) { localStorage.setItem(STORAGE_LIVE_KEY, JSON.stringify(state)); }
 
     function renderLiveStage(overrideText = "") {
       const cfg = loadSystemConfig();
       const live = loadLiveState();
-      $("live-song-title").textContent = live.currentSong || cfg.nowPlaying || "Radio Rede Dakota - Ao Vivo";
+      $("live-song-title").textContent = live.currentSong || cfg.nowPlaying || "Musica tocando ao vivo";
       $("live-song-sub").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Aguardando pedidos da galera...";
-
       const ov = $("live-overlay");
       const msg = overrideText || live.overlayText;
-      if (msg) {
-        ov.textContent = msg;
-        ov.classList.remove("hidden");
-      } else {
-        ov.classList.add("hidden");
-      }
+      if (msg) { ov.textContent = msg; ov.classList.remove("hidden"); } else { ov.classList.add("hidden"); }
     }
 
     function triggerMusicOverlay(songText, requesterName) {
       const cfg = loadSystemConfig();
       const delayMs = Math.min(30, Math.max(3, Number(cfg.musicOverlaySec) || 5)) * 1000;
-      const live = loadLiveState();
-      const previousSong = live.currentSong || cfg.nowPlaying || "Radio Rede Dakota - Ao Vivo";
-
+      const previousSong = loadLiveState().currentSong || cfg.nowPlaying || "Musica tocando ao vivo";
       renderLiveStage(`Pedido de ${requesterName}: "${songText}" (sobrepondo "${previousSong}")`);
-
       if (overlayTimer) clearTimeout(overlayTimer);
       overlayTimer = setTimeout(() => {
-        const nextLive = { ...loadLiveState(), currentSong: songText, overlayText: "" };
-        saveLiveState(nextLive);
+        saveLiveState({ ...loadLiveState(), currentSong: songText, overlayText: "" });
         renderLiveStage();
       }, delayMs);
     }
@@ -638,567 +753,4 @@
       const cfg = loadSystemConfig();
       $("link-radio").href = cfg.radioUrl || "https://linktr.ee/rededakota";
       $("link-ig-radio").href = cfg.igRadioUrl || "https://www.instagram.com/rededakotaof?bqrl=MTB0czY0Z3V4eW8xbA==";
-      $("link-ig-pessoal").href = cfg.igPessoalUrl || "https://www.instagram.com/354argolo?knvt=bGdnamJ6NzVwZWl4";
-      document.body.style.userSelect = cfg.kioskMode ? "none" : "auto";
-      resetKioskIdleTimer();
-    }
-
-    function logoutToCode() {
-      if (countdownTimer) clearInterval(countdownTimer);
-      currentUser = null;
-      $("codigo-input").value = "";
-      showScreen("login");
-    }
-
-    function resetKioskIdleTimer() {
-      if (kioskIdleTimer) clearTimeout(kioskIdleTimer);
-      const cfg = loadSystemConfig();
-      const sec = Number(cfg.kioskIdleSec) || 0;
-      if (sec > 0 && currentUser) {
-        kioskIdleTimer = setTimeout(logoutToCode, sec * 1000);
-      }
-    }
-
-    function loadAllHistory() {
-      try {
-        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveAllHistory(list) {
-      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
-    }
-
-    function addConsumptionRecord(user, itemText) {
-      const stamp = new Date().toLocaleString("pt-BR");
-      const all = loadAllHistory();
-      all.unshift({
-        codigo: user.codigo,
-        nome: user.nome,
-        item: itemText,
-        data: stamp
-      });
-      saveAllHistory(all.slice(0, 300));
-    }
-
-    function renderAdminConsumption() {
-      const select = $("cfg-history-filter");
-      const users = loadUsers();
-      const selected = select.value || "ALL";
-      select.innerHTML = `<option value="ALL">Todos os usuarios</option>` + users.map((u) =>
-        `<option value="${escapeHtml(u.codigo)}">${escapeHtml(u.nome)} (${escapeHtml(u.codigo)})</option>`
-      ).join("");
-      select.value = users.some((u) => u.codigo === selected) ? selected : "ALL";
-
-      const all = loadAllHistory();
-      const filtered = select.value === "ALL" ? all : all.filter((h) => h.codigo === select.value);
-      const box = $("consumption-box");
-      if (!filtered.length) {
-        box.innerHTML = '<div class="history-line">Nenhum consumo registrado para este filtro.</div>';
-        return;
-      }
-      box.innerHTML = filtered.map((h) =>
-        `<div class="history-line"><strong>${escapeHtml(h.nome)} (${escapeHtml(h.codigo)})</strong>: ${escapeHtml(h.item)} <span style="color:#94a3b8;">(${escapeHtml(h.data)})</span></div>`
-      ).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showScreen(name) {
-      $("screen-login").classList.toggle("hidden", name !== "login");
-      $("screen-config-lock").classList.toggle("hidden", name !== "config-lock");
-      $("screen-config").classList.toggle("hidden", name !== "config");
-      $("screen-menu").classList.toggle("hidden", name !== "menu");
-      $("screen-countdown").classList.toggle("hidden", name !== "countdown");
-      $("screen-quiz").classList.toggle("hidden", name !== "quiz");
-      resetKioskIdleTimer();
-    }
-
-    function renderCarousel() {
-      const item = BANNERS[bannerIndex];
-      const img = $("carousel-img");
-      const fb = $("carousel-fallback");
-
-      $("carousel-counter").textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
-      fb.classList.add("hidden");
-      img.style.display = "block";
-      img.dataset.triedFallback = "0";
-      img.classList.add("fading");
-
-      img.onerror = () => {
-        if (img.dataset.triedFallback === "0" && item.fallback) {
-          img.dataset.triedFallback = "1";
-          img.src = item.fallback;
-          return;
-        }
-        img.style.display = "none";
-        fb.textContent = `Nao foi possivel carregar o ${item.label} no GitHub.`;
-        fb.classList.remove("hidden");
-      };
-
-      img.onload = () => {
-        requestAnimationFrame(() => img.classList.remove("fading"));
-      };
-
-      img.src = item.raw;
-    }
-
-    function startCarouselAuto() {
-      if (carouselTimer) clearInterval(carouselTimer);
-      carouselTimer = setInterval(() => {
-        bannerIndex = (bannerIndex + 1) % BANNERS.length;
-        renderCarousel();
-      }, 5000);
-    }
-
-    function renderUsersList() {
-      const users = loadUsers();
-      const wrap = $("users-list");
-      wrap.innerHTML = users.map((u) => `
-        <div class="user-row">
-          <div><strong>${escapeHtml(u.codigo)}</strong> - ${escapeHtml(u.nome)} (${Number(u.idade)} anos)</div>
-          <button class="red" type="button" data-del="${escapeHtml(u.codigo)}">Excluir</button>
-        </div>
-      `).join("");
-
-      wrap.querySelectorAll("[data-del]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const code = btn.getAttribute("data-del");
-          saveUsers(loadUsers().filter((u) => u.codigo !== code));
-          renderUsersList();
-          renderAdminConsumption();
-        });
-      });
-    }
-
-    function normalizeEspBase(ip) {
-      return String(ip || "192.168.4.1").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-    }
-
-    async function callEspEndpoint(path) {
-      const cfg = loadSystemConfig();
-      const base = normalizeEspBase(cfg.espIp);
-      const url = `http://${base}${path}`;
-      const diag = $("esp-diag");
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        const text = await res.text();
-        diag.textContent = `OK (${res.status}) em ${url}:\n${text}`;
-      } catch (_) {
-        try {
-          await fetch(url, { mode: "no-cors", cache: "no-store" });
-          diag.textContent = `Enviado (no-cors) para ${url}.`;
-        } catch (err) {
-          diag.textContent = `Falha ao alcancar ${url}: ${err.message}`;
-        }
-      }
-    }
-
-    async function triggerRelay(canal) {
-      const cfg = loadSystemConfig();
-      if (!cfg.espEnabled) return;
-      const ch = Math.min(4, Math.max(1, Number(canal) || 1));
-      const base = normalizeEspBase(cfg.espIp);
-      const pulseMs = Math.min(30, Math.max(1, Number(cfg.espPulseSec) || 3)) * 1000;
-      try {
-        await fetch(`http://${base}/rele?canal=${ch}&estado=1`, { mode: "no-cors", cache: "no-store" });
-        setTimeout(() => {
-          fetch(`http://${base}/rele?canal=${ch}&estado=0`, { mode: "no-cors", cache: "no-store" }).catch(() => {});
-        }, pulseMs);
-      } catch (_) {}
-    }
-
-    async function fetchProducts() {
-      const cfg = loadSystemConfig();
-      const urlOk = cfg.sbUrl && !cfg.sbUrl.includes("SEU-PROJETO") && cfg.sbKey && !cfg.sbKey.includes("SUA_ANON_KEY");
-
-      if (!urlOk) {
-        if (cfg.sbFallback) {
-          return { items: LOCAL_CATALOG, warning: "Supabase nao configurado: exibindo catalogo local de teste." };
-        }
-        throw new Error("Configure Supabase URL e anon key em Configuracao.");
-      }
-
-      const candidates = Array.from(new Set([
-        (cfg.sbTable || "produtos_adega").trim(),
-        "produtos_adega",
-        "Produtos_Adega"
-      ].filter(Boolean)));
-
-      let lastErr = "";
-      for (const table of candidates) {
-        try {
-          const endpoint = `${cfg.sbUrl.replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(table)}?select=*`;
-          const res = await fetch(endpoint, {
-            headers: {
-              apikey: cfg.sbKey,
-              Authorization: `Bearer ${cfg.sbKey}`
-            }
-          });
-          const raw = await res.text();
-          if (res.ok) return { items: JSON.parse(raw), warning: "" };
-          lastErr = `Supabase ${res.status}: ${raw}`;
-          if (!raw.includes("PGRST205")) break;
-        } catch (err) {
-          lastErr = `Falha de rede ao acessar Supabase (${err.message}).`;
-          break;
-        }
-      }
-
-      if (cfg.sbFallback) {
-        return { items: LOCAL_CATALOG, warning: `${lastErr} | Exibindo catalogo local.` };
-      }
-      throw new Error(lastErr);
-    }
-
-    function isAlcoholic(product) {
-      if (typeof product.alcool === "boolean") return product.alcool;
-      const cat = String(product.categoria || product.tipo || "").toLowerCase();
-      return cat.includes("alcool") || cat.includes("cerveja") || cat.includes("vinho") || cat.includes("destilado");
-    }
-
-    function startCountdown(name, canal) {
-      const cfg = loadSystemConfig();
-      let remaining = Math.min(60, Math.max(3, Number(cfg.countdownSec) || 10));
-      $("countdown-item").textContent = `${currentUser.nome}: ${name} (Canal ${canal})`;
-      $("countdown-number").textContent = String(remaining);
-      showScreen("countdown");
-
-      if (countdownTimer) clearInterval(countdownTimer);
-      countdownTimer = setInterval(() => {
-        remaining -= 1;
-        if (remaining <= 0) {
-          clearInterval(countdownTimer);
-          showScreen("menu");
-          return;
-        }
-        $("countdown-number").textContent = String(remaining);
-      }, 1000);
-    }
-
-    function renderProducts(products) {
-      const wrap = $("products-list");
-      const isAdult = Number(currentUser.idade) >= 18;
-      const allowed = products.filter((p) => isAdult || !isAlcoholic(p));
-
-      if (!allowed.length) {
-        wrap.innerHTML = "<p>Nenhum produto liberado para este perfil.</p>";
-        return;
-      }
-
-      wrap.innerHTML = allowed.map((p, idx) => {
-        const name = p.nome || p.produto || `Item ${idx + 1}`;
-        const cat = p.categoria || (isAlcoholic(p) ? "Alcoolica" : "Suco");
-        const canal = p.canal || p.rele || (idx % 4) + 1;
-        return `
-          <div class="product-item">
-            <div>
-              <div><strong>${escapeHtml(name)}</strong></div>
-              <div class="product-meta">${escapeHtml(cat)} • Canal ${escapeHtml(canal)}</div>
-            </div>
-            <button class="green" type="button" data-name="${escapeHtml(name)}" data-canal="${escapeHtml(canal)}">
-              Pedir
-            </button>
-          </div>
-        `;
-      }).join("");
-
-      wrap.querySelectorAll("button[data-name]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const name = btn.getAttribute("data-name");
-          const canal = btn.getAttribute("data-canal");
-          addConsumptionRecord(currentUser, `${name} (canal ${canal})`);
-          await triggerRelay(canal);
-          startCountdown(name, canal);
-        });
-      });
-    }
-
-    async function handleLogin() {
-      const code = $("codigo-input").value.trim();
-      const found = loadUsers().find((u) => u.codigo === code);
-      if (!found) {
-        alert("Codigo nao encontrado. Cadastre na Configuracao.");
-        return;
-      }
-
-      currentUser = found;
-      const greeting = getGreeting();
-      $("warn-box").classList.add("hidden");
-      $("error-box").classList.add("hidden");
-      $("products-list").innerHTML = "Carregando bebidas...";
-      $("welcome-title").textContent = `${greeting}, ${found.nome}! Bem-vindo.`;
-      $("welcome-question").textContent = "O que voce vai querer hoje?";
-
-      const isAdult = Number(found.idade) >= 18;
-      $("age-status").textContent = isAdult
-        ? `${found.idade} anos - Bebidas com alcool e suco liberados.`
-        : `${found.idade} anos - Apenas sucos liberados.`;
-
-      renderLiveStage();
-      showScreen("menu");
-
-      try {
-        const result = await fetchProducts();
-        if (result.warning) {
-          $("warn-box").textContent = result.warning;
-          $("warn-box").classList.remove("hidden");
-        }
-        renderProducts(result.items);
-      } catch (err) {
-        $("error-box").textContent = err.message;
-        $("error-box").classList.remove("hidden");
-        $("products-list").innerHTML = "";
-      }
-    }
-
-    function updateVipCard() {
-      if (!currentUser) return;
-      const count = loadAllHistory().filter((h) => h.codigo === currentUser.codigo).length;
-      $("vip-name").textContent = currentUser.nome;
-      $("vip-meta").textContent = `Codigo: ${currentUser.codigo} • Idade: ${currentUser.idade} anos • Pedidos: ${count}`;
-    }
-
-    function renderQuiz() {
-      const q = QUIZ_QUESTIONS[quizIndex];
-      const resBox = $("quiz-result");
-      updateVipCard();
-      if (!q) {
-        $("quiz-progress").textContent = "Finalizado!";
-        $("quiz-question").textContent = `Voce acertou ${quizScore} de ${QUIZ_QUESTIONS.length} perguntas!`;
-        $("quiz-options").innerHTML = "";
-        resBox.textContent = "Cartao Feliz 2027 liberado! Escolha para onde voltar abaixo.";
-        resBox.classList.remove("hidden");
-        return;
-      }
-      resBox.classList.add("hidden");
-      $("quiz-progress").textContent = `Pergunta ${quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
-      $("quiz-question").textContent = q.q;
-      $("quiz-options").innerHTML = q.options.map((opt, idx) =>
-        `<button class="quiz-option" type="button" data-qopt="${idx}">${escapeHtml(opt)}</button>`
-      ).join("");
-
-      $("quiz-options").querySelectorAll("[data-qopt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          if (Number(btn.getAttribute("data-qopt")) === q.answer) quizScore++;
-          quizIndex++;
-          renderQuiz();
-        });
-      });
-    }
-
-    function syncConfigForm() {
-      const cfg = loadSystemConfig();
-      const live = loadLiveState();
-      $("cfg-admin-pass").value = cfg.adminPass || "9110";
-      $("cfg-radio-url").value = cfg.radioUrl || "";
-      $("cfg-ig-radio-url").value = cfg.igRadioUrl || "";
-      $("cfg-ig-pessoal-url").value = cfg.igPessoalUrl || "";
-      $("cfg-now-playing").value = cfg.nowPlaying || live.currentSong || "";
-      $("cfg-music-overlay-sec").value = cfg.musicOverlaySec || 5;
-      $("cfg-raffle-prize").value = cfg.rafflePrize || "";
-      $("cfg-raffle-extra").value = cfg.raffleExtra || "";
-      $("raffle-result").textContent = live.winnerText ? `Ultimo sorteio: ${live.winnerText}` : "Sorteio: nenhum ganhador ainda.";
-      $("cfg-countdown-sec").value = cfg.countdownSec || 10;
-      $("cfg-kiosk-idle-sec").value = cfg.kioskIdleSec || 0;
-      $("cfg-kiosk-mode").checked = Boolean(cfg.kioskMode);
-      $("esp-ip").value = cfg.espIp;
-      $("esp-pulse").value = cfg.espPulseSec;
-      $("esp-enabled").checked = Boolean(cfg.espEnabled);
-      $("sb-url").value = cfg.sbUrl;
-      $("sb-key").value = cfg.sbKey;
-      $("sb-table").value = cfg.sbTable;
-      $("sb-fallback").checked = Boolean(cfg.sbFallback);
-      renderUsersList();
-      renderAdminConsumption();
-    }
-
-    function collectConfigForm() {
-      const prev = loadSystemConfig();
-      const next = {
-        ...prev,
-        adminPass: ($("cfg-admin-pass").value || "").trim() || "9110",
-        radioUrl: ($("cfg-radio-url").value || "").trim(),
-        igRadioUrl: ($("cfg-ig-radio-url").value || "").trim(),
-        igPessoalUrl: ($("cfg-ig-pessoal-url").value || "").trim(),
-        nowPlaying: ($("cfg-now-playing").value || "").trim() || "Radio Rede Dakota - Ao Vivo",
-        musicOverlaySec: Math.min(30, Math.max(3, Number($("cfg-music-overlay-sec").value) || 5)),
-        rafflePrize: ($("cfg-raffle-prize").value || "").trim(),
-        raffleExtra: ($("cfg-raffle-extra").value || "").trim(),
-        countdownSec: Math.min(60, Math.max(3, Number($("cfg-countdown-sec").value) || 10)),
-        kioskIdleSec: Math.max(0, Number($("cfg-kiosk-idle-sec").value) || 0),
-        kioskMode: $("cfg-kiosk-mode").checked,
-        espIp: normalizeEspBase($("esp-ip").value) || "192.168.4.1",
-        espPulseSec: Math.min(30, Math.max(1, Number($("esp-pulse").value) || 3)),
-        espEnabled: $("esp-enabled").checked,
-        sbUrl: ($("sb-url").value || "").trim(),
-        sbKey: ($("sb-key").value || "").trim(),
-        sbTable: ($("sb-table").value || "produtos_adega").trim(),
-        sbFallback: $("sb-fallback").checked
-      };
-      saveSystemConfig(next);
-      applyLinksAndKiosk();
-      return next;
-    }
-
-    // Eventos
-    $("btn-entrar").addEventListener("click", handleLogin);
-    $("codigo-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") handleLogin();
-    });
-
-    $("btn-play-music").addEventListener("click", () => {
-      const song = $("music-request-input").value.trim();
-      if (!song) {
-        alert("Digite o nome da musica ou artista.");
-        return;
-      }
-      const requester = currentUser ? currentUser.nome : "Convidado";
-      if (currentUser) addConsumptionRecord(currentUser, `Musica (Play): ${song}`);
-      $("music-request-input").value = "";
-      triggerMusicOverlay(song, requester);
-    });
-
-    $("btn-announce-song").addEventListener("click", () => {
-      const cfg = collectConfigForm();
-      const live = { ...loadLiveState(), currentSong: cfg.nowPlaying, overlayText: `No ar agora: ${cfg.nowPlaying}` };
-      saveLiveState(live);
-      renderLiveStage();
-      alert(`Musica anunciada: ${cfg.nowPlaying}`);
-    });
-
-    $("btn-run-raffle").addEventListener("click", () => {
-      const cfg = collectConfigForm();
-      const names = loadUsers().map((u) => u.nome);
-      const extras = (cfg.raffleExtra || "").split(",").map((s) => s.trim()).filter(Boolean);
-      const pool = Array.from(new Set([...names, ...extras]));
-      if (!pool.length) {
-        alert("Sem participantes cadastrados para o sorteio.");
-        return;
-      }
-      const winner = pool[Math.floor(Math.random() * pool.length)];
-      const prize = cfg.rafflePrize || "Premio Adega Argolo";
-      const text = `${winner} — ${prize}`;
-      const live = { ...loadLiveState(), winnerText: text, overlayText: `SORTEIO! Ganhador: ${text}` };
-      saveLiveState(live);
-      $("raffle-result").textContent = `Sorteio: ${text}`;
-      renderLiveStage();
-    });
-
-    $("btn-announce-raffle").addEventListener("click", () => {
-      const live = loadLiveState();
-      if (!live.winnerText) {
-        alert("Faca um sorteio primeiro.");
-        return;
-      }
-      saveLiveState({ ...live, overlayText: `ANUNCIO DE SORTEIO: ${live.winnerText}` });
-      renderLiveStage();
-      alert(`Sorteio anunciado: ${live.winnerText}`);
-    });
-
-    $("btn-open-config").addEventListener("click", () => {
-      $("admin-pass-input").value = "";
-      showScreen("config-lock");
-    });
-    $("btn-cancel-lock").addEventListener("click", () => showScreen("login"));
-    $("btn-unlock-config").addEventListener("click", () => {
-      const cfg = loadSystemConfig();
-      if ($("admin-pass-input").value === (cfg.adminPass || "9110")) {
-        syncConfigForm();
-        showScreen("config");
-      } else {
-        alert("Senha incorreta!");
-      }
-    });
-    $("admin-pass-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") $("btn-unlock-config").click();
-    });
-
-    $("btn-save-user").addEventListener("click", () => {
-      const codigo = $("cfg-codigo").value.trim();
-      const nome = $("cfg-nome").value.trim();
-      const idade = Number($("cfg-idade").value);
-      if (!/^\d{4}$/.test(codigo) || !nome || !idade) {
-        alert("Preencha codigo de 4 digitos, nome e idade.");
-        return;
-      }
-      const users = loadUsers().filter((u) => u.codigo !== codigo);
-      users.push({ codigo, nome, idade });
-      saveUsers(users);
-      $("cfg-codigo").value = "";
-      $("cfg-nome").value = "";
-      $("cfg-idade").value = "";
-      renderUsersList();
-      renderAdminConsumption();
-    });
-
-    $("cfg-history-filter").addEventListener("change", renderAdminConsumption);
-    $("btn-clear-history").addEventListener("click", () => {
-      if (confirm("Deseja apagar todo o historico?")) {
-        saveAllHistory([]);
-        renderAdminConsumption();
-      }
-    });
-
-    $("btn-esp-status").addEventListener("click", () => {
-      collectConfigForm();
-      callEspEndpoint("/status");
-    });
-    $("btn-esp-led").addEventListener("click", () => {
-      collectConfigForm();
-      callEspEndpoint("/teste-led");
-    });
-    document.querySelectorAll("[data-test-rele]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        collectConfigForm();
-        callEspEndpoint(`/rele?canal=${btn.getAttribute("data-test-rele")}&estado=1`);
-      });
-    });
-
-    $("btn-save-sb").addEventListener("click", () => {
-      collectConfigForm();
-      alert("Configuracoes salvas neste navegador.");
-    });
-
-    $("btn-back-login").addEventListener("click", () => {
-      collectConfigForm();
-      showScreen("login");
-    });
-
-    $("btn-countdown-back").addEventListener("click", () => {
-      if (countdownTimer) clearInterval(countdownTimer);
-      showScreen("menu");
-    });
-
-    $("btn-open-quiz").addEventListener("click", () => {
-      quizIndex = 0;
-      quizScore = 0;
-      renderQuiz();
-      showScreen("quiz");
-    });
-    $("btn-back-menu").addEventListener("click", () => showScreen("menu"));
-    $("btn-card-logout").addEventListener("click", logoutToCode);
-    $("btn-logout").addEventListener("click", logoutToCode);
-
-    ["click", "touchstart", "keydown"].forEach((ev) => {
-      document.addEventListener(ev, resetKioskIdleTimer, { passive: true });
-    });
-
-    loadUsers();
-    applyLinksAndKiosk();
-    renderLiveStage();
-    renderCarousel();
-    startCarouselAuto();
-  </script>
-</body>
-</html>
+      $("link-ig-pessoal").href = cfg.igPessoalUrl || "
